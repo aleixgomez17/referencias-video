@@ -4,7 +4,7 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 
 **Modo de ejecución:** el usuario pidió ejecutar F1–F12 seguidas, sin paradas de aprobación, y escribirle solo al terminar el juego completo (resumen, cómo ejecutarlo, cómo desplegar el online, capturas y vídeo).
 
-**Fase actual: F1 (siguiente paso: bucle fijo + snapshot en `shared/src/sim/`).**
+**Fase actual: F2 (siguiente paso: sistema de clips esqueléticos en `client/src/anim/`).**
 
 ## F0 — Biblias + galería 3D ✅ (rehecha con arte heroico)
 - [x] Monorepo npm workspaces: `shared/` (datos + sim), `client/` (Vite + TS + Three.js), `server/` (stub).
@@ -18,14 +18,16 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 - [x] Docs: GDD (plantel regenerado), ART_BIBLE y ANIMATION_BIBLE nuevas, README con GLB/Mixamo.
 - Deuda conocida de arte (se pule en F8): túnica de Nébulo algo rígida, alas de Lumina, caras de los pesados genéricas.
 
-## F1 — Núcleo de la simulación y entrada
-- [ ] Bucle fijo 60 Hz con acumulador + interpolación de render; PRNG con semilla; *snapshot/restore* del estado (base del rollback).
-- [ ] Física de personaje: suelo, plataformas atravesables, gravedad/caída/fast-fall, saltos, coyote, buffer.
-- [ ] Máquina de estados del luchador (idle, walk, run, dash, turn, jumpsquat, air, land, crouch, ledge, shield, dodge, hitstun, tumble, helpless…).
-- [ ] Entrada unificada: 2 teclados, 4 mandos (Gamepad API), táctil; remapeo y guardado.
-- [ ] Escenario de pruebas plano + cámara dinámica que encuadra a todos.
-- [ ] Pantalla de título con el logo BRINKFALL animado.
-- [ ] Tests: determinismo (misma entrada → mismo hash de estado tras 10 000 ticks), física de salto, buffer/coyote.
+## F1 — Núcleo de la simulación y entrada ✅
+- [x] `shared/src/sim/`: estado plano (`types.ts`), entrada empaquetada en 32 bits (`input.ts`), matemáticas deterministas sin `Math.sin` (`dmath.ts`), PRNG dentro del estado.
+- [x] Física por personaje desde la ficha (`phys.ts`): andar, dash/dash-dance, correr, frenar, girar, agacharse, jumpsquat con salto corto/largo, saltos aéreos, fast-fall, flotar/planear, coyote, bajar plataformas, plataformas móviles, paredes y techo.
+- [x] Máquina de estados del luchador (`fighter.ts`): 38 estados (escudo, esquivas, rodar, esquiva aérea, bordes con subida/rodar/ataque/salto, knockdown, tech, dizzy, respawn…), buffer de 6 f.
+- [x] Partida (`match.ts`): paso de 60 Hz, KO por blast zones, stocks/tiempo/muerte súbita, snapshot/restore y hash FNV del estado.
+- [x] 10 geometrías de escenario + variante Torneo (`stage.ts`).
+- [x] Entrada unificada en el cliente: 2 teclados, 4 mandos (stick derecho = smash), táctil; remapeo persistente.
+- [x] Bucle fijo con acumulador + interpolación de render, cámara dinámica con shake/punch-in (`client/src/game/`).
+- [x] Tests: determinismo (10 000 frames, 4 jugadores), snapshot→replay idéntico, alturas de salto, salto corto, buffer, borde, golpe/KO, escudo, partidas aleatorias con los 20 sin NaN.
+- Nota: el combate base (hitboxes, KB, escudo, agarres) se escribió junto al núcleo en `combat.ts`; F3 lo afina y lo prueba.
 
 ## F2 — Animación de locomoción
 - [ ] Clips esqueléticos bezier (anticipación, smears, overshoot, follow-through) + animador por capas (base + aditiva + springs + IK de pies + look-at) con *blending* sin saltos.

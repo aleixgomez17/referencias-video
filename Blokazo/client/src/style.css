@@ -32,3 +32,6 @@ button { font-family: inherit; }
   background: linear-gradient(#3a3a44, #1a1a20); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); transition: background 0.15s, color 0.15s; }
 .btn:hover, .btn.active { background: linear-gradient(var(--accent), #8a2a08); color: #fff; }
 .bf-logo { display: block; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.7)); }
+
+/* ---------- game ---------- */
+.game-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; background: #050407; touch-action: none; }

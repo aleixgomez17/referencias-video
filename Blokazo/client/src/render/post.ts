@@ -16,7 +16,10 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   vec3 c = clamp(inputColor.rgb, 0.0, 1.0);
   c = uGain * (c + uLift * (1.0 - c));
   c = pow(max(c, vec3(0.0)), 1.0 / max(uGamma, vec3(0.01)));
-  c = (c - 0.5) * (1.0 + uContrast) + 0.5;
+  // contrast around mid-grey in perceptual (gamma 2.2) space so the darks are not crushed
+  vec3 g = pow(max(c, vec3(0.0)), vec3(1.0 / 2.2));
+  g = (g - 0.5) * (1.0 + uContrast) + 0.5;
+  c = pow(max(g, vec3(0.0)), vec3(2.2));
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = mix(vec3(l), c, uSat);
   outputColor = vec4(clamp(c, 0.0, 1.0), inputColor.a);

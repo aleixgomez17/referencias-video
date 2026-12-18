@@ -1,0 +1,137 @@
+// The fight: owns the deterministic match, steps it at a fixed 60 Hz and renders interpolated views.
+import * as THREE from 'three';
+import { ROSTER } from '@shared/characters/index.ts';
+import { createMatch, matchStage, step, type PlayerSetup } from '@shared/sim/match.ts';
+import type { Match, Rules, SimEvent } from '@shared/sim/types.ts';
+import { S } from '@shared/sim/types.ts';
+import { makeEnvironment, makeLightRig, setupRenderer } from '../render/lighting.ts';
+import { Post, type Quality } from '../render/post.ts';
+import { InputManager, type Device } from '../input/InputManager.ts';
+import { CameraRig } from './CameraRig.ts';
+import { FighterView } from './FighterView.ts';
+import { StageView } from './StageView.ts';
+
+export interface GameOptions { players: (PlayerSetup & { device?: Device })[]; rules?: Partial<Rules>; seed?: number; quality?: Quality }
+
+const STEP = 1 / 60;
+
+export class Game {
+  readonly renderer: THREE.WebGLRenderer;
+  readonly scene = new THREE.Scene();
+  readonly match: Match;
+  readonly cam: CameraRig;
+  readonly views: FighterView[] = [];
+  readonly input: InputManager;
+  post: Post | null;
+  stageView: StageView;
+  private acc = 0;
+  private last = 0;
+  private raf = 0;
+  ready = false;
+  paused = false;
+  frameInputs: number[] = [];
+  onEvents: ((ev: SimEvent[]) => void)[] = [];
+  /** frames simulated (debug/perf) */
+  stats = { fps: 0, frames: 0, t: 0, n: 0 };
+
+  constructor(readonly canvas: HTMLCanvasElement, readonly opts: GameOptions, input?: InputManager) {
+    this.input = input ?? new InputManager();
+    opts.players.forEach((p, i) => { if (p.device) this.input.devices[i] = p.device; });
+    this.match = createMatch(opts.players, opts.rules, opts.seed ?? 1);
+    this.renderer = setupRenderer(canvas);
+    this.scene.environment = makeEnvironment(this.renderer);
+    this.scene.environmentIntensity = 0.7;
+    this.scene.background = new THREE.Color(0x0b0a10);
+    this.scene.fog = new THREE.Fog(0x0b0a10, 40, 110);
+    const rig = makeLightRig({ area: 14, shadowSize: 2048 });
+    rig.key.position.set(6, 14, 10);
+    this.scene.add(rig.group);
+    const stage = matchStage(this.match);
+    this.stageView = new StageView(stage);
+    this.scene.add(this.stageView.group);
+    this.cam = new CameraRig(stage);
+    this.post = new URLSearchParams(location.search).has('nopost') ? null : new Post(this.renderer, this.scene, this.cam.cam, opts.quality ?? 'alta');
+    for (const f of this.match.fighters) {
+      const v = new FighterView(f.slot, f.ci);
+      this.views.push(v);
+      this.scene.add(v.holder);
+    }
+    addEventListener('resize', this.resize);
+    this.resize();
+  }
+
+  async load(progress?: (p: number, label: string) => void) {
+    let n = 0;
+    await Promise.all(this.views.map(async (v, i) => {
+      await v.load(this.match.fighters[i].skin);
+      v.teleport(this.match.fighters[i]);
+      progress?.(++n / this.views.length, ROSTER[v.ci].name);
+    }));
+    this.ready = true;
+  }
+
+  start() {
+    this.last = performance.now();
+    const loop = (t: number) => {
+      this.raf = requestAnimationFrame(loop);
+      this.frame(t);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  stop() { cancelAnimationFrame(this.raf); removeEventListener('resize', this.resize); this.input.dispose(); }
+
+  readInputs(): number[] {
+    return this.match.fighters.map((f, i) => this.input.read(this.input.devices[i] ?? { kind: 'none' }));
+  }
+
+  /** advance the simulation by one frame with explicit inputs (used by tests/replays/netcode) */
+  tick(inputs: number[]) {
+    const ev = step(this.match, inputs);
+    for (const v of this.views) v.capture(this.match.fighters[v.slot]);
+    for (const e of ev) if (e.k === 'respawn') this.views[e.v].teleport(this.match.fighters[e.v]);
+    for (const cb of this.onEvents) cb(ev);
+    return ev;
+  }
+
+  private frame(now: number) {
+    let dt = (now - this.last) / 1000;
+    this.last = now;
+    dt = Math.min(dt, 0.1);
+    if (this.ready && !this.paused) {
+      this.acc += dt;
+      let steps = 0;
+      while (this.acc >= STEP && steps < 5) {
+        this.tick(this.readInputs());
+        this.input.endFrame();
+        this.acc -= STEP; steps++;
+      }
+      if (steps === 5) this.acc = 0;
+    }
+    this.render(dt);
+    this.stats.n++; this.stats.t += dt;
+    if (this.stats.t > 1) { this.stats.fps = this.stats.n / this.stats.t; this.stats.n = 0; this.stats.t = 0; }
+  }
+
+  render(dt: number) {
+    const alpha = this.paused ? 1 : this.acc / STEP;
+    const m = this.match;
+    this.stageView.update(m.frame);
+    const targets: { x: number; y: number }[] = [];
+    for (const v of this.views) {
+      const f = m.fighters[v.slot];
+      v.holder.visible = f.st !== S.OUT && !(f.st === S.DEAD);
+      v.render(f, alpha, dt, m.frame);
+      if (f.st !== S.OUT && f.st !== S.DEAD) targets.push({ x: v.holder.position.x, y: v.holder.position.y });
+    }
+    const size = this.renderer.getSize(new THREE.Vector2());
+    this.cam.update(dt, targets, size.x / Math.max(1, size.y));
+    if (this.post) this.post.render(dt);
+    else this.renderer.render(this.scene, this.cam.cam);
+  }
+
+  resize = () => {
+    const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight;
+    this.renderer.setSize(w, h, false);
+    this.post?.setSize(w, h);
+  };
+}
