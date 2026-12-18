@@ -93,6 +93,15 @@ export class Game {
     return ev;
   }
 
+  /** lockstep (capture/tests): advance n frames with fixed inputs, then render once at 60 Hz */
+  advance(n: number, inputs?: number[]) {
+    for (let i = 0; i < n; i++) {
+      this.tick(inputs ?? this.readInputs());
+      this.input.endFrame();
+      this.render(1 / 60, i === n - 1);
+    }
+  }
+
   private frame(now: number) {
     let dt = (now - this.last) / 1000;
     this.last = now;
@@ -112,7 +121,7 @@ export class Game {
     if (this.stats.t > 1) { this.stats.fps = this.stats.n / this.stats.t; this.stats.n = 0; this.stats.t = 0; }
   }
 
-  render(dt: number) {
+  render(dt: number, draw = true) {
     const alpha = this.paused ? 1 : this.acc / STEP;
     const m = this.match;
     this.stageView.update(m.frame);
@@ -120,11 +129,12 @@ export class Game {
     for (const v of this.views) {
       const f = m.fighters[v.slot];
       v.holder.visible = f.st !== S.OUT && !(f.st === S.DEAD);
-      v.render(f, alpha, dt, m.frame);
+      v.render(f, alpha, dt, m.frame, nearestOpponent(m, f));
       if (f.st !== S.OUT && f.st !== S.DEAD) targets.push({ x: v.holder.position.x, y: v.holder.position.y });
     }
     const size = this.renderer.getSize(new THREE.Vector2());
     this.cam.update(dt, targets, size.x / Math.max(1, size.y));
+    if (!draw) return;
     if (this.post) this.post.render(dt);
     else this.renderer.render(this.scene, this.cam.cam);
   }
@@ -134,4 +144,14 @@ export class Game {
     this.renderer.setSize(w, h, false);
     this.post?.setSize(w, h);
   };
+}
+
+function nearestOpponent(m: Match, f: Match['fighters'][number]) {
+  let best: Match['fighters'][number] | null = null, bd = Infinity;
+  for (const o of m.fighters) {
+    if (o === f || o.st === S.OUT || o.st === S.DEAD || (m.rules.teams && o.team === f.team)) continue;
+    const d = Math.abs(o.x - f.x) + Math.abs(o.y - f.y);
+    if (d < bd) { bd = d; best = o; }
+  }
+  return best;
 }

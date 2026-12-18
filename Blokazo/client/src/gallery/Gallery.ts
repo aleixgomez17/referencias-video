@@ -5,6 +5,9 @@ import { ROSTER, byId } from '@shared/characters/index.ts';
 import type { CharacterDef } from '@shared/characters/types.ts';
 import { loadFighter, hasArt, type FighterModel, type Mood } from '../art/fighter.ts';
 import { applyPose, breathe, stancePose } from '../anim/pose.ts';
+import { Animator } from '../anim/Animator.ts';
+import { ART } from '../art/characters/index.ts';
+import { S, type Fighter } from '@shared/sim/types.ts';
 import { makeEnvironment, makeLightRig, setupRenderer, type LightRig } from '../render/lighting.ts';
 import { Post } from '../render/post.ts';
 import { logoSVG } from '../ui/logo.ts';
@@ -15,7 +18,7 @@ const RARITY: Record<string, [string, string]> = {
 };
 const STAT_LABEL: Record<string, string> = { power: 'Poder', speed: 'Velocidad', defense: 'Defensa', range: 'Alcance', recovery: 'Recuperación', difficulty: 'Dificultad' };
 
-interface Slot { char: CharacterDef; model: FighterModel; holder: THREE.Group; ring: THREE.Mesh }
+interface Slot { char: CharacterDef; model: FighterModel; holder: THREE.Group; ring: THREE.Mesh; anim?: Animator }
 
 export class Gallery {
   ready = false;
@@ -185,7 +188,13 @@ float fn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return m
     const mood = this.params.get('mood') as Mood | null;
     if (mood) model.setMood(mood);
     this.scene.add(holder);
-    this.slots.push({ char, model, holder, ring });
+    let anim: Animator | undefined;
+    const clip = this.params.get('anim');
+    if (clip) {
+      anim = new Animator(model, char, ART[char.id]);
+      anim.preview = { clip, speed: Number(this.params.get('speed') ?? 1), at: this.params.has('at') ? Number(this.params.get('at')) : undefined };
+    }
+    this.slots.push({ char, model, holder, ring, anim });
   }
 
   private layout() {
@@ -314,6 +323,12 @@ float fn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return m
     for (const s of this.slots) {
       if (!s.holder.visible) continue;
       const def = s.model.def;
+      if (s.anim) {
+        s.anim.update(PREVIEW_FIGHTER, this.still ? 0 : dt, { alpha: 0, frame: 0 });
+        if (this.view === 'vitrina') s.model.root.rotation.y = this.yaw;
+        (s.ring.material as THREE.MeshBasicMaterial).color.setHex(s.char.rim).multiplyScalar(2.2 + Math.sin(t * 2) * 0.6);
+        continue;
+      }
       const p = this.params.get('pose') === 'bind' ? { r: {} } : breathe(stancePose(def.style, def.prop.armAngle ?? 52), t + s.char.num, 1, def.style?.weight ?? 0.5);
       applyPose(s.model, p, def.prop.height / 1.8);
       if (this.view === 'vitrina' && this.params.get('cam')?.startsWith('face') && !this.faced) { this.faced = true; this.frameCamera(true); }
@@ -336,3 +351,5 @@ float fn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return m
 }
 
 export { byId };
+
+const PREVIEW_FIGHTER = { st: S.IDLE, hitlag: 0, ci: 0, vx: 0, vy: 0, face: 1, gnd: 0, t: 0, mf: 0, charge: 0, tumble: 0, kx: 0, ky: 0, x: 0, y: 0 } as unknown as Fighter;

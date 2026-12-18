@@ -4,7 +4,7 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 
 **Modo de ejecución:** el usuario pidió ejecutar F1–F12 seguidas, sin paradas de aprobación, y escribirle solo al terminar el juego completo (resumen, cómo ejecutarlo, cómo desplegar el online, capturas y vídeo).
 
-**Fase actual: F2 (siguiente paso: sistema de clips esqueléticos en `client/src/anim/`).**
+**Fase actual: F3 (siguiente paso: visualizador de hitboxes en entrenamiento + tests de frame data en `shared/test/`).**
 
 ## F0 — Biblias + galería 3D ✅ (rehecha con arte heroico)
 - [x] Monorepo npm workspaces: `shared/` (datos + sim), `client/` (Vite + TS + Three.js), `server/` (stub).
@@ -29,11 +29,14 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 - [x] Tests: determinismo (10 000 frames, 4 jugadores), snapshot→replay idéntico, alturas de salto, salto corto, buffer, borde, golpe/KO, escudo, partidas aleatorias con los 20 sin NaN.
 - Nota: el combate base (hitboxes, KB, escudo, agarres) se escribió junto al núcleo en `combat.ts`; F3 lo afina y lo prueba.
 
-## F2 — Animación de locomoción
-- [ ] Clips esqueléticos bezier (anticipación, smears, overshoot, follow-through) + animador por capas (base + aditiva + springs + IK de pies + look-at) con *blending* sin saltos.
-- [ ] Walk/run/dash/turn/salto/caída/aterrizaje/agacharse/borde/escudo/esquivas para los 20, con estilo propio (`animNotes`).
-- [ ] Squash & stretch de aterrizaje y salto; IK de pies en el suelo.
-- [ ] Polvo y huellas.
+## F2 — Animación ✅
+- [x] Solucionador de poses por intención (`anim/rig.ts`): rotaciones locales, *aims* de huesos en espacio de modelo, dirección de hoja del arma, IK de 2 huesos para pies (planos) y manos, agarre a dos manos, rotación de raíz con pivote en caderas.
+- [x] Clips con claves resueltas y curvas por segmento (nunca lineales), *overshoot* por extrapolación de slerp, giros de raíz (volteretas, tumble, roll) (`anim/clips.ts`).
+- [x] Biblioteca generada por personaje (`anim/library.ts`): guardia/peso/arma → poses; locomoción (idle, walk y run con zancada sincronizada a la velocidad, dash, brake, turn, crouch, jumpsquat, aire por velocidad vertical, doble salto, aterrizaje, helpless), defensa (escudo, esquivas, rolls), borde (colgar con IK de manos, subir, roll), daño (flinch, tumble, knockdown, getup, tech, dizzy, sleep, parried, agarrado), presentación (taunt, victoria, derrota, entrada) y los 26 movimientos por familia de arma (pesada, hoja, asta, puños, patadas, caster) con anticipación, golpe exacto en el primer frame activo, *follow-through* y recuperación sobre el endlag; el smash cargado sostiene la anticipación.
+- [x] Animador (`anim/Animator.ts`): selección por estado de la sim con tiempo del frame de movimiento (sin deriva respecto a las hitboxes), *crossfade* por estado (instantáneo en hitstun), capas aditivas de respiración, *lean*, *look-at* al rival, temblor de carga, giro de tumble, vibración de hitlag, squash & stretch con muelle, expresiones por estado y cadenas de muelles (pelo, capas, colas, alas).
+- [x] Galería: `?c=<id>&anim=<clip>[&at=<frame>]`; `tools/animsheet.mjs` (hoja de poses) y `tools/capture.mjs` (captura determinista en *lockstep* con guion de entradas → vídeo con ffmpeg).
+- [x] Tests `client/test/anim.test.ts` (IK, aims, hoja, 20 × 26 clips sin NaN, golpe en el primer frame activo).
+- Polvo/huellas y *smears* del arma pasan a F4 (FX).
 
 ## F3 — Combate base
 - [ ] Hitboxes/hurtboxes por frame, datos en `shared/`; visualizador en entrenamiento.

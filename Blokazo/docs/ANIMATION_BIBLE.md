@@ -26,3 +26,9 @@
 
 ## 4. Expresiones
 `normal` (neutra), `ira` (cejas abajo, mandíbula tensa, párpados entornados), `dolor` (cejas arriba en el centro, ojos casi cerrados, boca abierta), `victoria` (cejas arriba, sonrisa). Se activan por eventos de la simulación (ataque fuerte → ira; recibir golpe → dolor; KO rival / resultados → victoria).
+
+## 5. Implementación (F2)
+- **Autoría por intención**: las poses dicen *a dónde apunta* cada hueso (`d`), *hacia dónde mira la hoja* (`w`), *dónde van pies y manos* (`feet`/`hands`, IK) y giros locales (`r`). Espacio de modelo: +Z delante, +Y arriba, +X izquierda del personaje (el lado derecho, el del arma, mira a cámara).
+- **Tiempos**: ataque = `[0 base] → [~55–70 % del startup: anticipación] → [startup: golpe, curva acelerada] → [startup+active: follow-through] → [30–45 % del endlag: asentamiento] → [total: base]`. Los smash cargados sostienen la anticipación en `startup-3`.
+- **Familias**: `heavy` (martillo, hacha, ancla, llave), `blade` (katana, estoque, hojas, dagas), `pole` (lanza, asta, bastón), `fist` (puños, garras, tentáculos), `kick` (patadas), `caster` (tomo / guardia caster).
+- **Revisión**: `node tools/animsheet.mjs out.png <id> "fsmash:0/10/16/20/30"`; en partida, `node tools/capture.mjs out.mp4 "?play&p1=a&p2=b" guion.json`.

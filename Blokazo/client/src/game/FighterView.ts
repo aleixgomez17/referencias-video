@@ -30,7 +30,7 @@ export class FighterView {
     this.scale = (phys(this.ci).h * 1.1) / art.prop.height;
     this.model.root.scale.setScalar(this.scale);
     this.turn.add(this.model.root);
-    this.anim = new Animator(this.model, c, art);
+    this.anim = new Animator(this.model, c, art, this.ci);
     this.ready = true;
   }
   /** called after each sim step */
@@ -40,7 +40,7 @@ export class FighterView {
     this.face = f.face;
   }
   teleport(f: Fighter) { this.prev.x = this.cur.x = f.x; this.prev.y = this.cur.y = f.y; }
-  render(f: Fighter, alpha: number, dt: number, frame: number) {
+  render(f: Fighter, alpha: number, dt: number, frame: number, opp: Fighter | null = null) {
     if (!this.ready) return;
     const x = this.prev.x + (this.cur.x - this.prev.x) * alpha;
     const y = this.prev.y + (this.cur.y - this.prev.y) * alpha;
@@ -48,6 +48,6 @@ export class FighterView {
     // smooth turn toward facing (3/4 toward camera)
     this.faceVis += (f.face - this.faceVis) * (1 - Math.exp(-dt * 22));
     this.turn.rotation.y = this.faceVis * (Math.PI / 2 - 0.42);
-    this.anim.update(f, dt, frame);
+    this.anim.update(f, dt, { alpha, frame, opp });
   }
 }

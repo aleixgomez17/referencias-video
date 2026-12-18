@@ -19,7 +19,11 @@ if (params.has('play')) {
   });
   (window as unknown as { __game: unknown }).__game = game;
   await game.load();
-  game.start();
+  if (params.has('lockstep')) {
+    const inp = await import('@shared/sim/input.ts');
+    (window as unknown as { __input: unknown }).__input = inp;
+    game.render(1 / 60);
+  } else game.start();
 } else {
   const { Gallery } = await import('./gallery/Gallery.ts');
   app.innerHTML = '';
