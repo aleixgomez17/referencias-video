@@ -1,0 +1,1 @@
+{"name":"@blokazo/server","private":true,"version":"0.0.1","type":"module","scripts":{"start":"node --experimental-strip-types src/index.ts"},"dependencies":{"@blokazo/shared":"*"},"devDependencies":{"@types/node":"^22.20.8"}}
