@@ -1,31 +1,39 @@
-# BLOKAZO! — Game Design Document
+# BRINKFALL — Game Design Document
 
-> Versión 0.1 · Fase 0 · Documento vivo. La sección **Plantel** (§9) se regenera con `npm run docs`
-> a partir de `shared/src/characters/*.ts`, que son la única fuente de verdad de stats y frame data.
+> Versión 0.2 · Fase 0 rehecha (dirección artística heroica) · Documento vivo. La sección **Plantel** (§9)
+> se regenera con `npm run docs` a partir de `shared/src/characters/*.ts`, que son la única fuente de verdad
+> de stats y frame data.
 
 ## 1. Nombre
 
-Se valoraron cinco nombres. Criterios: corto, pronunciable en ES/EN, que comunique *voxel* + *golpe*, sin parecerse a ninguna marca existente, logo fuerte en mayúsculas.
+El primer nombre (BLOKAZO!) estaba atado a la estética vóxel, que se descartó. Se valoraron cinco nombres
+épicos. Criterios: corto, pronunciable en ES/EN, que comunique el borde del escenario y la caída, sin parecerse
+a ninguna marca existente (se buscaron coincidencias en tiendas y bases de datos de juegos) y con un logo fuerte.
 
 | Candidato | Pros | Contras |
 |---|---|---|
-| **BLOKAZO!** | «Bloque» + «-azo» (golpe fuerte en español): dice voxel y tortazo en una palabra. 7 letras, se grita. La «K» y la «!» dan un logo con mucha personalidad. | En inglés hay que aprender la palabra (pero se pronuncia sin esfuerzo). |
-| Tumble Titans | Aliteración, comunica caída del escenario. | Genérico; suena a juego móvil; no dice voxel. |
-| Kubo Klash | Cubo + choque. | «Klash/Clash» está muy usado en títulos de lucha y móviles. |
-| Voxelvania Brawl | Muy descriptivo. | Largo, técnico, poco gritable. |
-| Figurines Fury | Comunica el estilo «figura de colección». | Difícil de pronunciar en español; tono infantil. |
+| **BRINKFALL** | *Brink* (borde) + *fall* (caída): resume el género (te echan del escenario). Dos sílabas, se grita, sin coincidencias exactas. | Palabra inventada en inglés (se lee bien en español). |
+| OATHFALL | Tono épico y mitológico. | Muy cerca de títulos existentes (*Oathbreakers*, *Oathborn*). |
+| ASCENDANT RUIN | Muy épico. | Largo; suena a RPG, no a lucha. |
+| KAIROS CLASH | «Momento decisivo» + choque. | «Clash» está quemado en móviles. |
+| RINGBREAKERS | Comunica ring y ruptura. | Sugiere lucha libre; plural largo en el logo. |
 
-**Elegido: BLOKAZO!** — se escribe siempre en mayúsculas con exclamación; en textos corridos, «Blokazo».
+**Elegido: BRINKFALL** — lema **«AL BORDE DEL ABISMO»**. Logo: rótulo de metal forjado en versalitas
+(Cinzel), halo roto sobre la «I» y esquirlas cayendo. En textos corridos, «Brinkfall».
 
 ## 2. Visión
 
-Un *platform fighter* 2.5D de 2–4 jugadores en el que los personajes parecen **figuras de colección de vinilo hechas de vóxeles**: chibis con cabeza grande, ojos expresivos y materiales que brillan, chocan y se deforman con un *game feel* de primera. Se juega en el navegador a 60 FPS, en local con mandos/teclado/táctil y online con rollback.
+Un *platform fighter* 2.5D de 2–4 jugadores con **héroes estilizados de calidad de consola**: proporciones
+heroicas (cabeza 1/5–1/6 de la altura), materiales PBR con desgaste, armaduras, cicatrices, iluminación
+cinematográfica y un *game feel* de primera. Tono épico y maduro con paletas profundas. Se juega en el
+navegador a 60 FPS, en local con mandos/teclado/táctil y online con rollback. Prohibido el aspecto vóxel,
+de cubitos o pixelado.
 
 ### Pilares
 1. **Cada golpe se siente.** Anticipación, hitlag, shake direccional, partículas y sonido en cada contacto. Si un golpe no «suena» visualmente, está mal.
 2. **Lectura instantánea.** Silueta, color y pose cuentan quién es quién y qué va a hacer, incluso en un escenario caótico a 4 jugadores.
 3. **Fácil de tocar, profundo de dominar.** Un botón de ataque, uno de especial, dirección = movimiento. Debajo: DI, parry, cancels de aterrizaje, buffer, ledge game.
-4. **Juguete coleccionable.** Las skins se sienten como figuras: rarezas con brillo, peana, giros en la vitrina. Nunca dinero real; todo se gana jugando.
+4. **Héroes coleccionables.** Las skins se sienten como estatuas premium: rarezas con brillo, peana, giros en la vitrina. Nunca dinero real; todo se gana jugando.
 
 ### Público y plataforma
 Jugadores de 10–40 años, casuales y competitivos. Web (escritorio y móvil horizontal). Objetivo técnico: 60 FPS estables en un portátil integrado de gama media con calidad «Media».
@@ -48,7 +56,7 @@ Todo reasignable en Ajustes. *Tap-jump* activable. Hasta 4 mandos + 2 teclados s
 ## 4. Simulación y reglas base
 
 - **Simulación determinista a 60 Hz fijos** (`shared/`), separada del render (interpola entre ticks). Sin `Math.random()` en la sim: PRNG con semilla (mulberry32). Requisito para rollback y replays.
-- Unidades: 1 unidad = 1 «metro de figura» (≈ 20 vóxeles). Un personaje medio mide 1,6 u.
+- Unidades: 1 unidad = 1 «metro de figura» . Un personaje medio mide 1,9 u (de 1,8 a 2,4).
 - **Daño en %** (0 – 999,9). Más % = más lejos sales despedido.
 - **Stocks** (1–5, por defecto 3) o **Tiempo** (2–8 min, +1 por KO, −1 por caída). Muerte súbita al empatar: todos a 300 %.
 - **Blast zones** rectangulares por escenario; KO al cruzarlas. La de arriba solo mata si se cruza con hitstun (*star KO*).
@@ -124,13 +132,13 @@ Diez escenarios originales. Cada uno tiene **eventos** activables (desactivarlos
 | 1 | **Forja del Volcán** | Volkan | Principal + 2 plataformas de rejilla | Ríos de lava suben por un lado (aviso 3 s); yunques caen del techo. |
 | 2 | **Picos de Escarcha** | Escarcha | Principal resbaladiza + carámbano central | Ventisca empuja lateralmente; el carámbano cae y se rompe. |
 | 3 | **Templo del Sol** | Scarabeo | Pirámide escalonada con 3 alturas | Eclipse: oscuridad 8 s (solo se ven contornos); arena movediza en los bordes. |
-| 4 | **Pastelería Colosal** | Glaseado, Tentachef | Tarta de 3 pisos + bandejas móviles | Batidora gigante gira; la nata convierte suelos en trampolines 10 s. |
+| 4 | **Catedral de Mercurio** | Azogue, Sepia | Nave gótica en ruinas + 2 balcones móviles | Lluvia de mercurio vuelve resbaladizo el suelo; el rosetón se rompe y abre un hueco. |
 | 5 | **Dojo del Bonsái** | Raíz | Tejados a dos aguas + puente | Floración: pétalos ralentizan el aire; el bonsái gigante deja caer frutos curativos. |
 | 6 | **Arrecife Abisal** | Abisal, Marejada | Arrecife con plataformas de coral | Marea sube y baja (zona de agua con flotación); una ballena-farol cruza el fondo y empuja con su ola. |
 | 7 | **Servidor Corrupto** | Glitch | Plataformas que aparecen/desaparecen en patrón | Glitches: la gravedad se invierte 5 s, píxeles muertos se convierten en paredes. |
 | 8 | **Gran Carpa** | Prisma | Pista circular + trapecios móviles | Cañón humano dispara a un jugador al azar; foco que deslumbra. |
 | 9 | **Bosque Champiñón** | Morilla, Espinal | Setas gigantes rebotadoras | Esporas: niebla que esconde el % del HUD; setas crecen y menguan. |
-| 10 | **Estación Orbital Cometa** | Kometa, Nébulo, Turbo | Anillo de plataformas en gravedad baja | Lluvia de meteoritos; la estación rota y cambia la vista 90°. |
+| 10 | **Estación Orbital Cometa** | Kometa, Nébulo, Torque | Anillo de plataformas en gravedad baja | Lluvia de meteoritos; la estación rota y cambia la vista 90°. |
 
 Más tarde (no en el alcance de las fases F0–F12): editor de escenarios.
 
@@ -165,9 +173,9 @@ Más tarde (no en el alcance de las fases F0–F12): editor de escenarios.
 | Mítico | Transformación completa + **entrada animada** propia + KO-effect propio. |
 
 ## 8. Presentación y flujo
-`Pantalla de título (logo 3D animado)` → `Menú principal` → `Selección de personaje` (vitrina giratoria por jugador, skins) → `Selección de escenario` (miniatura animada, toggle eventos/Torneo) → `Pantalla VS` (poses y frases) → `3-2-1-¡BLOKAZO!` → **combate** → `Resultados` (podio de figuras, stats, monedas) → revancha / volver.
+`Pantalla de título (logo BRINKFALL animado)` → `Menú principal` → `Selección de personaje` (vitrina giratoria por jugador, skins) → `Selección de escenario` (miniatura animada, toggle eventos/Torneo) → `Pantalla VS` (poses y frases) → `3-2-1-¡AL BORDE!` → **combate** → `Resultados` (podio de figuras, stats, monedas) → revancha / volver.
 
-- **HUD**: retrato + nombre + % grande (se tiñe de blanco → amarillo → rojo y tiembla con cada golpe), stocks como mini-figuras, barra de súper con chispa al llenarse.
+- **HUD**: retrato + nombre + % grande (se tiñe de blanco → amarillo → rojo y tiembla con cada golpe), stocks como emblemas del personaje, barra de súper con chispa al llenarse.
 - **Audio**: Web Audio sintetizado/procedural + muestras propias; música original por escenario (capas dinámicas: intensidad sube con los % y en el último stock).
 - **Ajustes**: ES/EN, volumen por canal, calidad (Baja/Media/Alta/Ultra), escala de UI, shake de pantalla 0–100 %, reducir destellos, modo daltónico (contornos por jugador con forma, no solo color), subtítulos de anuncios, mapeo de controles.
 - **Pantallas de carga** con consejos y un personaje girando.
@@ -186,31 +194,31 @@ Cada personaje cubre un arquetipo distinto (tabla resumen), con pesos de 68 a 13
 | 2 | **ESCARCHA** | Espadachín ligero | 84 | 6 | 7 | 4 | 8 | 5 | 6 | Escarcha Acumulada |
 | 3 | **LUMINA** | Zoner | 78 | 5 | 5 | 3 | 9 | 9 | 6 | Planeo Lunar |
 | 4 | **ESPINAL** | Rushdown | 98 | 7 | 7 | 6 | 4 | 5 | 3 | Piel de Espinas |
-| 5 | **TENTACHEF** | Trampas | 96 | 6 | 4 | 6 | 8 | 6 | 8 | Aceite Hirviendo |
+| 5 | **SEPIA** | Trampas | 96 | 6 | 4 | 6 | 8 | 6 | 8 | Tinta Venenosa |
 | 6 | **GLITCH** | Teletransporte | 80 | 5 | 8 | 3 | 5 | 8 | 9 | Frame Perdido |
-| 7 | **BAJO** | Ondas de sonido | 92 | 6 | 5 | 5 | 7 | 6 | 7 | Al Ritmo |
+| 7 | **CADENCIA** | Ondas de sonido | 92 | 6 | 5 | 5 | 7 | 6 | 7 | Al Compás |
 | 8 | **MAREJADA** | Pesado de alcance | 118 | 9 | 3 | 8 | 9 | 4 | 5 | Coraza de Coral |
 | 9 | **MORILLA** | Estados alterados | 82 | 5 | 5 | 4 | 7 | 6 | 8 | Mezcla Inestable |
 | 10 | **PRISMA** | Ilusiones | 90 | 5 | 6 | 5 | 7 | 6 | 9 | Mutis |
-| 11 | **RODABLO** | Embestidas | 112 | 7 | 6 | 8 | 4 | 5 | 4 | Caparazón de Competición |
+| 11 | **BALUARTE** | Embestidas | 112 | 7 | 6 | 8 | 4 | 5 | 4 | Coraza de Escamas |
 | 12 | **TRUENA** | Aérea | 88 | 6 | 6 | 4 | 7 | 10 | 6 | Señora de los Cielos |
 | 13 | **NÉBULO** | Gravedad | 94 | 6 | 4 | 6 | 8 | 8 | 7 | Órbita |
 | 14 | **ABISAL** | Escurridizo | 70 | 4 | 6 | 2 | 8 | 9 | 7 | Cuerpo Etéreo |
 | 15 | **SCARABEO** | Defensivo | 115 | 7 | 3 | 10 | 8 | 4 | 5 | Égida Solar |
-| 16 | **GLASEADO** | Rebotes | 100 | 6 | 5 | 7 | 7 | 7 | 4 | Cuerpo Elástico |
+| 16 | **AZOGUE** | Rebotes | 100 | 6 | 5 | 7 | 7 | 7 | 4 | Cuerpo Líquido |
 | 17 | **UMBRA** | Sigilo | 92 | 7 | 8 | 4 | 5 | 6 | 7 | Acecho |
-| 18 | **TURBO** | Gadgets | 110 | 7 | 4 | 7 | 6 | 8 | 6 | Depósito de Combustible |
+| 18 | **TORQUE** | Gadgets | 110 | 7 | 4 | 7 | 6 | 8 | 6 | Calderas |
 | 19 | **RAÍZ** | Contraataques | 120 | 7 | 2 | 9 | 6 | 5 | 8 | Paciencia del Bonsái |
 | 20 | **KOMETA** | Velocista | 68 | 3 | 10 | 2 | 3 | 7 | 7 | Velocidad Terminal |
 
-### 01 · VOLKAN — *El Yunque Viviente*
+### 01 · VOLKAN — *El Titán de la Forja*
 
-**Arquetipo:** Peso pesado · **Peso:** superpesado (132) · **Elemento:** fuego · **Paleta:** #2a2233 #41364f #ff6a1a #ffc23a #5d626e #d19a3c
+**Arquetipo:** Peso pesado · **Peso:** superpesado (132) · **Elemento:** fuego · **Paleta:** #1d1a22 #3b3540 #ff5a12 #ffb02e #5a5e68 #a8722e
 
-> Un gólem de obsidiana que despertó dentro de la forja de un volcán. Lleva el horno encendido en el pecho y un yunque fundido por corazón; cada golpe que da aviva el fuego.
+> Un titán de obsidiana forjado en el corazón de un volcán por herreros que llevan siglos muertos. Su pecho es un horno abierto y su martillo, un yunque arrancado de la montaña. Cada golpe que da alimenta el fuego que lo mantiene vivo.
 
-**Personalidad:** Lento, orgulloso y sorprendentemente tierno. Golpea como un herrero: con ritmo y paciencia.  
-**Silueta:** Barril ancho de hombros, cabeza cuadrada sin cuello, chimenea humeante a la espalda y un brazo-martillo enorme.
+**Personalidad:** Implacable, ritual y orgulloso. Combate como trabaja un herrero: golpe a golpe, sin prisa y sin piedad.  
+**Silueta:** Mole de hombros colosales y cabeza hundida con cuernos de basalto, grietas de magma por todo el cuerpo, hombreras de hierro remachado y un martillo-yunque a dos manos.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -249,24 +257,24 @@ Andar 0.62 · Correr 1.18 · Dash 1.3 · Aire 0.86 (acel. 0.04) · Gravedad 0.11
 | Lanz. arriba | **Horno Vertical** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 7.8 | 90° | 65 | 72 | — |  |
 | Lanz. abajo | **Forjado** — Lo tumba sobre el yunque y le da tres martillazos. | 16 | 1 | 18 | 35 | 6.7 | 75° | 70 | 40 | — |  |
 
-**Skins:** Obsidiana (Común) · Azufre (Común) · Maestro Herrero (Raro) · Forja Glacial (Épico) · Yunque de Oro (Legendario) · Titán del Núcleo (Mítico)
+**Skins:** Titán de la Forja (Común) · Basalto Azul (Común) · Señor del Yunque (Raro) · Núcleo Glacial (Épico) · Rey de Bronce (Legendario) · Corazón de Sol (Mítico)
 
-**Entrada:** Sale del suelo partiendo la roca y golpea su martillo contra el puño: chispas.  
-**Victoria:** «¡Forjado a fuego!» / «Otro trabajo bien templado.» / «El yunque nunca falla.»  
-**Derrota:** Aplaude despacio, soltando humo por la chimenea.
+**Entrada:** Emerge de un río de lava, el magma escurre de sus hombros y apoya el martillo en el suelo, que se agrieta.  
+**Victoria:** «El acero se templa con golpes.» / «Vuelve cuando seas más duro.» / «La forja nunca se apaga.»  
+**Derrota:** Hinca una rodilla; el fuego de su pecho mengua, pero no se apaga.
 
-**Voz/SFX:** Golpes de yunque metálicos, siseo de vapor y crepitar de brasas. · **Animación:** Todo pesa: anticipaciones largas, impactos que hunden el suelo, recuperación lenta con vapor. Camina como un herrero cansado; al correr se inclina mucho y la chimenea echa más humo.
+**Voz/SFX:** Golpes de yunque metálicos, siseo de vapor y crepitar de brasas. · **Animación:** Peso absoluto: anticipaciones largas, impactos que hunden el suelo, recuperación lenta con vapor saliendo de las grietas. Camina plantando cada pie; el magma de las grietas pulsa con la respiración.
 
 ---
 
-### 02 · ESCARCHA — *Filo del Glaciar*
+### 02 · ESCARCHA — *La Ronin del Invierno Eterno*
 
-**Arquetipo:** Espadachín ligero · **Peso:** ligero (84) · **Elemento:** hielo · **Paleta:** #1f2740 #f3f7ff #ffa62b #9fe6ff #5fb8e8 #e8c04a
+**Arquetipo:** Espadachín ligero · **Peso:** ligero (84) · **Elemento:** hielo · **Paleta:** #e8eef6 #2d4f86 #9fe6ff #13233f #c9d6e6 #6fb7ff
 
-> Pingüino samurái del Glaciar Eterno. Forjó su katana con el carámbano más antiguo del polo y juró no desenvainarla en vano… aunque la desenvaina mucho.
+> Última guardiana de un templo sepultado bajo el glaciar. Juró no envainar su katana hasta que el invierno que devoró a su clan se rinda. Su sangre se volvió escarcha; su voluntad, acero.
 
-**Personalidad:** Solemne, disciplinado y muy teatral. Hace reverencias antes y después de cada combate.  
-**Silueta:** Cuerpo de huevo con casco de cuernos lunares de hielo, capa de nieve y una katana curva y brillante más larga que él.
+**Personalidad:** Fría, disciplinada y letal. No desperdicia un solo movimiento ni una sola palabra.  
+**Silueta:** Figura esbelta con armadura lacada blanca y azul, hombrera asimétrica de hielo, larga coleta blanca, faldón de placas y una katana de hielo translúcido.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -305,24 +313,24 @@ Andar 1 · Correr 1.85 · Dash 1.9 · Aire 1.02 (acel. 0.07) · Gravedad 0.12 ·
 | Lanz. arriba | **Géiser** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 6.3 | 90° | 65 | 72 | — |  |
 | Lanz. abajo | **Hielo Fino** — Lanzamiento al suelo para iniciar combos. | 16 | 1 | 18 | 35 | 5.4 | 75° | 70 | 40 | — |  |
 
-**Skins:** Ronin Polar (Común) · Hielo Sakura (Común) · Shōgun (Raro) · Filo de Obsidiana (Épico) · Emperador Dorado (Legendario) · Espíritu del Kirin Helado (Mítico)
+**Skins:** Ronin del Invierno (Común) · Luna Carmesí (Común) · Shogun del Glaciar (Raro) · Hoja de Tormenta (Épico) · Emperatriz de Jade (Legendario) · Avatar del Cero Absoluto (Mítico)
 
-**Entrada:** Se desliza sobre la barriga hasta el centro, se levanta y hace una reverencia.  
-**Victoria:** «El acero frío no duda.» / «Una reverencia para el vencido.» / «El invierno siempre llega.»  
-**Derrota:** Aplaude con las aletas, con una reverencia digna.
+**Entrada:** Una ventisca cruza el escenario; cuando se disipa, ella está arrodillada con la mano en la empuñadura.  
+**Victoria:** «Un corte. Suficiente.» / «El invierno no perdona.» / «Tu acero aún está caliente. El mío no.»  
+**Derrota:** Clava la katana en el suelo y se inclina en silencio.
 
-**Voz/SFX:** Desenvainar cristalino, crujidos de hielo y viento helado. · **Animación:** Movimientos de iaido: quietud total → corte instantáneo (1 frame) → pose congelada larga. Camina de lado a lado como pingüino; corre patinando sobre la barriga si mantiene el dash.
+**Voz/SFX:** Desenvainar cristalino, crujidos de hielo y viento helado. · **Animación:** Precisión de iaido: largas quietudes y cortes de 1-2 frames con arcos de luz fría. Los pies se deslizan como sobre hielo; la coleta y el faldón llevan muelles.
 
 ---
 
-### 03 · LUMINA — *Farolera del Crepúsculo*
+### 03 · LUMINA — *La Serafín de la Polilla*
 
-**Arquetipo:** Zoner · **Peso:** ligero (78) · **Elemento:** luz · **Paleta:** #fff0d4 #bfa2ff #ffc94a #ffb347 #5ee6d0 #9d7bff
+**Arquetipo:** Zoner · **Peso:** ligero (78) · **Elemento:** luz lunar · **Paleta:** #f0e6cf #3b2a5c #ffe9a3 #8a6bd6 #1c1530 #d9b24a
 
-> Polilla guardiana que enciende las estrellas cada noche con su farol. Sus alas son vidrieras de una catedral que nunca existió.
+> Sacerdotisa de un culto nocturno que custodia la última llama de la luna. Sus alas de polilla nacieron de la fe; su farol contiene un fragmento de luz que ciega a los indignos.
 
-**Personalidad:** Soñadora, educada y algo despistada. Se distrae con cualquier luz… incluida la suya.  
-**Silueta:** Bola de pelusa con cuello de borla, cuatro alas de vidriera enormes y antenas plumosas; farol colgando de un báculo curvo.
+**Personalidad:** Serena, enigmática y protectora. Habla en susurros y castiga en destellos.  
+**Silueta:** Silueta alta y vertical: cuatro alas de polilla con ocelos luminosos, antenas emplumadas, túnica larga de sacerdotisa y un báculo con farol colgante.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -361,24 +369,24 @@ Andar 0.9 · Correr 1.45 · Dash 1.5 · Aire 1.05 (acel. 0.06) · Gravedad 0.085
 | Lanz. arriba | **Polilla a la Luz** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 6.3 | 90° | 65 | 72 | — |  |
 | Lanz. abajo | **Polvo Dormilón** — Lanzamiento al suelo para iniciar combos. | 16 | 1 | 18 | 35 | 5.4 | 75° | 70 | 40 | — |  |
 
-**Skins:** Farolera (Común) · Luna Pálida (Común) · Bibliotecaria (Raro) · Eclipse (Épico) · Reliquia Dorada (Legendario) · Fénix de Cristal (Mítico)
+**Skins:** Serafín Lunar (Común) · Polilla de Ceniza (Común) · Abadesa del Eclipse (Raro) · Luz del Abismo (Épico) · Reina de Nácar (Legendario) · Diosa de la Luna Llena (Mítico)
 
-**Entrada:** Baja planeando en espiral siguiendo su propio farol.  
-**Victoria:** «La luz siempre encuentra el camino.» / «¡Oh! ¿Ya hemos acabado?» / «Que tus noches sean estrelladas.»  
-**Derrota:** Aplaude suavemente, con las alas cayendo.
+**Entrada:** Una columna de luz lunar desciende; ella baja con las alas abiertas y el farol encendido.  
+**Victoria:** «La luz siempre vuelve.» / «Descansa. La noche te cuida.» / «Has visto la llama. Ya no la olvidarás.»  
+**Derrota:** Pliega las alas y apoya la frente en el báculo.
 
-**Voz/SFX:** Campanillas de cristal, aleteos de terciopelo y zumbido cálido de farol. · **Animación:** Flota siempre un poco; las alas tienen 2 velocidades (reposo lento, ataque en ráfaga). El farol es un péndulo con física. Anticipaciones suaves y follow-through largo de pelusa y antenas.
+**Voz/SFX:** Campanillas de cristal, aleteos de terciopelo y zumbido cálido de farol. · **Animación:** Flota apenas sobre el suelo; aleteo lento con muelles en las alas. Los hechizos se lanzan con gestos amplios y simétricos; el farol oscila con inercia.
 
 ---
 
-### 04 · ESPINAL — *El Campeón del Desierto*
+### 04 · ESPINAL — *El Púgil del Desierto*
 
-**Arquetipo:** Rushdown · **Peso:** medio (98) · **Elemento:** arena · **Paleta:** #3fae4f #2a7f3a #ff5fa8 #e3b06e #ffcc33 #d9343a
+**Arquetipo:** Rushdown · **Peso:** medio (98) · **Elemento:** espinas · **Paleta:** #2f6b3a #1b3d22 #d9c27a #c23a2e #6b4a2e #e8e0c8
 
-> Cactus saguaro que se entrenó a puñetazos contra las tormentas de arena. Campeón invicto de la Copa Oasis tres años seguidos (nadie más se presentó).
+> Nacido de la savia de un cactus milenario en el corazón de un desierto de sal, Espinal ganó cien combates a puño limpio en los fosos de las caravanas. Su piel es coraza y cada espina, una promesa de dolor.
 
-**Personalidad:** Fanfarrón, noble y con corazón de flor. Saluda al público antes de cada asalto.  
-**Silueta:** Tronco musculoso en forma de barril con brazos de saguaro alzados, guantes de arenisca gigantes y una flor rosa en la coronilla.
+**Personalidad:** Bravucón, incansable y leal. Disfruta del intercambio de golpes más que de la victoria.  
+**Silueta:** Torso en V enorme con piel verde surcada de costillas y espinas, flor roja en el hombro, vendas en los antebrazos y guanteletes de cuero con nudilleras de hueso.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -417,24 +425,24 @@ Andar 1.05 · Correr 1.9 · Dash 2 · Aire 0.95 (acel. 0.06) · Gravedad 0.125 �
 | Lanz. arriba | **Flor de Lis** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 7 | 90° | 65 | 72 | — |  |
 | Lanz. abajo | **Cuenta Atrás** — Lanzamiento al suelo para iniciar combos. | 16 | 1 | 18 | 35 | 6 | 75° | 70 | 40 | — |  |
 
-**Skins:** Campeón (Común) · Nopal (Común) · Luchador Enmascarado (Raro) · Cactus de Cuarzo (Épico) · Cinturón de Oro (Legendario) · Espíritu de la Tormenta de Arena (Mítico)
+**Skins:** Púgil de Sal (Común) · Cardo Nocturno (Común) · Campeón de Caravana (Raro) · Espina de Ceniza (Épico) · Coloso Dorado (Legendario) · Rey del Oasis (Mítico)
 
-**Entrada:** Suena una campana; entra boxeando a la sombra y saluda al público.  
-**Victoria:** «¡Y SIGUE SIENDO CAMPEÓN!» / «¿Quién es el siguiente?» / «Nada pincha como la victoria.»  
-**Derrota:** Aplaude de verdad: respeta a un buen rival.
+**Entrada:** Llega caminando entre un remolino de arena, se truena los nudillos y se pone en guardia.  
+**Victoria:** «¿Ya? Estaba calentando.» / «El desierto no tiene piedad. Yo tampoco.» / «Otra muesca en el guante.»  
+**Derrota:** Escupe arena, sonríe y levanta el pulgar.
 
-**Voz/SFX:** Golpes de cuero acolchado, campana de ring y crujir de arena. · **Animación:** Siempre en guardia de boxeo, rebotando sobre las puntas. Golpes con rotación de cadera clara (anticipación en la cadera, no en el brazo). La flor tiene follow-through en cada golpe.
+**Voz/SFX:** Golpes de cuero acolchado, campana de ring y crujir de arena. · **Animación:** Guardia de boxeo baja, rebote constante sobre las puntas de los pies, ganchos con rotación completa de cadera. Las espinas vibran con cada impacto recibido.
 
 ---
 
-### 05 · TENTACHEF — *Maestro de los Seis Fogones*
+### 05 · SEPIA — *La Asesina de la Tinta*
 
-**Arquetipo:** Trampas · **Peso:** medio (96) · **Elemento:** aceite · **Paleta:** #8a4fd1 #b98cf0 #ffb4d6 #fffaf0 #e23a4e #c8d0dc
+**Arquetipo:** Trampas · **Peso:** medio (96) · **Elemento:** tinta · **Paleta:** #2a1a3a #7a2a5a #d9b8a0 #0e0b14 #5ad6c8 #b07bff
 
-> Pulpo cocinero con tres estrellas de mar Michelin. Cocina con seis tentáculos a la vez y pelea igual: el escenario es su cocina y tú eres el ingrediente.
+> Criada en los acantilados de un reino de cefalópodos, Sepia fue la mejor asesina del Gremio de la Tinta hasta que el gremio la traicionó. Ahora caza a sus antiguos maestros con dagas curvas, venenos y trampas que nadie ve venir.
 
-**Personalidad:** Exigente, dramático y apasionado. Grita «¡Servido!» cada vez que remata.  
-**Silueta:** Cabeza-manto bulbosa coronada por un gorro de chef enorme, bigote rizado y seis tentáculos que sostienen utensilios en abanico.
+**Personalidad:** Calculadora, paciente y sardónica. Siempre tiene un plan, y otro detrás.  
+**Silueta:** Asesina esbelta con capucha que se abre en seis tentáculos a la espalda, armadura de cuero oscuro con ventosas, máscara de nácar y dos dagas curvas.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -442,55 +450,55 @@ Andar 1.05 · Correr 1.9 · Dash 2 · Aire 0.95 (acel. 0.06) · Gravedad 0.125 �
 
 Andar 0.85 · Correr 1.5 · Dash 1.6 · Aire 0.92 (acel. 0.05) · Gravedad 0.105 · Caída 1.65/2.6 · Saltos 2 · Salto 3.2/1.4 · Jumpsquat 4f · Tracción 0.09
 
-**Pasiva — Aceite Hirviendo:** Algunos ataques dejan charcos de aceite (máx. 3, 8 s). Los rivales resbalan en ellos (sin tracción) y sus ataques de fuego los incendian.
+**Pasiva — Tinta Venenosa:** Algunos ataques dejan charcos de tinta (máx. 3, 8 s). Los rivales que los pisan quedan sin tracción y reciben +10 % de daño de Sepia mientras sigan manchados (3 s).
 
 | Ataque | Nombre | Inicio | Activo | Final | Total | Daño % | Ángulo | BKB | KBG | Lag ater. | Notas |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
-| Jab 1 | **Cucharón** — Golpe con el cucharón. | 4 | 2 | 12 | 18 | 2.5 | 70° | 20 | 25 | — |  |
-| Jab 2 | **Batidora** — Batidor en remolino, multigolpe. | 4 | 10 | 14 | 28 | 0.8 | 80° | 10 | 10 | — | multihit |
-| Jab 3 | **¡Servido!** — Sartenazo final que lanza. | 6 | 3 | 20 | 29 | 5 | 45° | 55 | 75 | — |  |
-| Tilt lateral | **Rodillo** — Barrido largo con el rodillo. | 8 | 4 | 20 | 32 | 9 | 40° | 35 | 85 | — |  |
-| Tilt arriba | **Salto de Sartén** — Voltea la sartén por encima. | 7 | 5 | 18 | 30 | 8 | 90° | 40 | 85 | — |  |
-| Tilt abajo | **Derrame** — Barrido de tentáculo que deja un charco de aceite. | 7 | 4 | 18 | 29 | 6 | 30° | 40 | 50 | — | trap |
-| Ataque en carrera | **Plato del Día** — Se desliza con una bandeja por delante. | 9 | 8 | 22 | 39 | 8 | 55° | 55 | 65 | — |  |
-| Smash lateral | **Gran Sartenazo** — Sartén de hierro fundido a dos tentáculos. | 16 | 4 | 34 | 54 | 17 | 40° | 40 | 100 | — | charge |
-| Smash arriba | **Flambeado** — Llamarada de cocina hacia arriba. | 13 | 8 | 30 | 51 | 15 | 90° | 35 | 95 | — | charge |
-| Smash abajo | **Seis Fogones** — Los seis tentáculos golpean el suelo en círculo. | 12 | 8 | 32 | 52 | 14 | 30° | 40 | 90 | — | charge, multihit |
-| Aéreo neutro | **Remolino de Cocina** — Gira con todos los utensilios. | 6 | 14 | 20 | 40 | 9 | auto | 25 | 85 | 9 | multihit |
-| Aéreo delante | **Cuchillada de Espátula** — Espatulazo frontal. | 8 | 4 | 20 | 32 | 10 | 45° | 30 | 90 | 10 |  |
-| Aéreo atrás | **Tenedor Trasero** — Pincha hacia atrás con el tenedor. | 9 | 3 | 22 | 34 | 12 | auto | 25 | 98 | 10 |  |
-| Aéreo arriba | **Lanzapanqueques** — Sartén arriba con un panqueque que también golpea. | 7 | 6 | 18 | 31 | 8 | 85° | 30 | 92 | 8 |  |
-| Aéreo abajo | **Ablandador** — Cae con el rodillo hacia abajo. | 14 | 5 | 28 | 47 | 12 | 270° | 20 | 80 | 15 | spike |
-| Especial neutro | **Sopa del Chef** — Lanza un cucharón de sopa hirviendo en arco; deja charco. | 14 | 40 | 22 | 76 | 7 | 60° | 40 | 50 | — | projectile, trap |
-| Especial lateral | **Tinta de Calamar** — Escupe un chorro de tinta que ciega la cámara del rival 1 s. | 12 | 12 | 26 | 50 | 4 | 45° | 30 | 30 | — | projectile, status |
-| Especial arriba | **Hélice de Tentáculos** — Gira los tentáculos como una hélice y asciende. | 7 | 24 | 26 | 57 | 2 | 80° | 30 | 20 | — | recovery, multihit |
-| Especial abajo | **Olla a Presión** — Coloca una olla que explota a los 3 s. | 18 | 180 | 20 | 218 | 14 | 70° | 50 | 85 | — | trap |
-| SÚPER | **Menú Degustación** — El escenario se convierte en cocina: el rival es cortado, salteado, flambeado y emplatado en 7 platos. | 6 | 10 | 60 | 76 | 40 | 60° | 90 | 85 | — | super, cinematic |
-| Agarre | **Abrazo de Ocho** — Agarre estándar. | 7 | 2 | 30 | 39 | 0 | 0° | 0 | 0 | — | grab |
-| Golpe agarrado | **Ventosa** — Golpe rápido al agarrado. | 1 | 1 | 6 | 8 | 1.3 | auto | 30 | 0 | — |  |
-| Lanz. delante | **Al Horno** — Lanzamiento hacia delante. | 12 | 1 | 18 | 31 | 8 | 45° | 55 | 70 | — |  |
-| Lanz. atrás | **A la Plancha** — Lanzamiento hacia atrás, el que más mata. | 14 | 1 | 20 | 35 | 10 | 135° | 60 | 78 | — |  |
-| Lanz. arriba | **Salteado** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 7 | 90° | 65 | 72 | — |  |
-| Lanz. abajo | **Machacado** — Lanzamiento al suelo para iniciar combos. | 16 | 1 | 18 | 35 | 6 | 75° | 70 | 40 | — |  |
+| Jab 1 | **Tajo Rápido** — Corte corto con la daga derecha. | 4 | 2 | 12 | 18 | 2.5 | 70° | 20 | 25 | — |  |
+| Jab 2 | **Ráfaga de Dagas** — Cortes alternos muy rápidos. | 4 | 10 | 14 | 28 | 0.8 | 80° | 10 | 10 | — | multihit |
+| Jab 3 | **Estocada Cruzada** — Doble estocada que lanza. | 6 | 3 | 20 | 29 | 5 | 45° | 55 | 75 | — |  |
+| Tilt lateral | **Látigo de Tentáculo** — Un tentáculo golpea a media distancia. | 8 | 4 | 20 | 32 | 9 | 40° | 35 | 85 | — |  |
+| Tilt arriba | **Arco Ascendente** — Tajo vertical de daga. | 7 | 5 | 18 | 30 | 8 | 90° | 40 | 85 | — |  |
+| Tilt abajo | **Charco de Tinta** — Barrido bajo que deja tinta. | 7 | 4 | 18 | 29 | 6 | 30° | 40 | 50 | — | trap |
+| Ataque en carrera | **Embestida Sombría** — Desliza bajo el rival con un corte. | 9 | 8 | 22 | 39 | 8 | 55° | 55 | 65 | — |  |
+| Smash lateral | **Garra del Kraken** — Los seis tentáculos golpean a la vez hacia delante. | 16 | 4 | 34 | 54 | 17 | 40° | 40 | 100 | — | charge |
+| Smash arriba | **Géiser de Tinta** — Una columna de tinta a presión hacia arriba. | 13 | 8 | 30 | 51 | 15 | 90° | 35 | 95 | — | charge |
+| Smash abajo | **Corona de Hojas** — Gira con las dagas a ras de suelo. | 12 | 8 | 32 | 52 | 14 | 30° | 40 | 90 | — | charge, multihit |
+| Aéreo neutro | **Torbellino** — Gira en el aire con dagas y tentáculos. | 6 | 14 | 20 | 40 | 9 | auto | 25 | 85 | 9 | multihit |
+| Aéreo delante | **Corte Descendente** — Tajo vertical frontal. | 8 | 4 | 20 | 32 | 10 | 45° | 30 | 90 | 10 |  |
+| Aéreo atrás | **Coz de Tentáculo** — Golpe trasero con los tentáculos. | 9 | 3 | 22 | 34 | 12 | auto | 25 | 98 | 10 |  |
+| Aéreo arriba | **Abanico** — Tentáculos en abanico hacia arriba. | 7 | 6 | 18 | 31 | 8 | 85° | 30 | 92 | 8 |  |
+| Aéreo abajo | **Ancla de Tinta** — Cae con las dagas por delante. | 14 | 5 | 28 | 47 | 12 | 270° | 20 | 80 | 15 | spike |
+| Especial neutro | **Vial de Veneno** — Lanza un frasco que estalla en un charco venenoso. | 14 | 40 | 22 | 76 | 7 | 60° | 40 | 50 | — | projectile, trap |
+| Especial lateral | **Nube de Tinta** — Escupe tinta que ciega y ensucia. | 12 | 12 | 26 | 50 | 4 | 45° | 30 | 30 | — | projectile, status |
+| Especial arriba | **Ascenso de Tentáculos** — Sus tentáculos la impulsan hacia arriba girando. | 7 | 24 | 26 | 57 | 2 | 80° | 30 | 20 | — | recovery, multihit |
+| Especial abajo | **Trampa de Garfio** — Esconde una trampa de garfios en el suelo. | 18 | 180 | 20 | 218 | 14 | 70° | 50 | 85 | — | trap |
+| SÚPER | **Marea Negra** — El escenario se cubre de tinta; Sepia emerge de ella una y otra vez apuñalando desde todas direcciones. | 6 | 10 | 60 | 76 | 40 | 60° | 90 | 85 | — | super, cinematic |
+| Agarre | **Presa de Ventosas** — Atrapa con un tentáculo. | 7 | 2 | 30 | 39 | 0 | 0° | 0 | 0 | — | grab |
+| Golpe agarrado | **Puñalada** — Daga en el costado. | 1 | 1 | 6 | 8 | 1.3 | auto | 30 | 0 | — |  |
+| Lanz. delante | **Arrojar** — Lanza al rival hacia delante. | 12 | 1 | 18 | 31 | 8 | 45° | 55 | 70 | — |  |
+| Lanz. atrás | **Volteo** — Lo voltea por encima de su hombro. | 14 | 1 | 20 | 35 | 10 | 135° | 60 | 78 | — |  |
+| Lanz. arriba | **Lanzamiento al Cielo** — Los tentáculos lo lanzan arriba. | 12 | 1 | 22 | 35 | 7 | 90° | 65 | 72 | — |  |
+| Lanz. abajo | **Hundir** — Lo aplasta contra el suelo. | 16 | 1 | 18 | 35 | 6 | 75° | 70 | 40 | — |  |
 
-**Skins:** Chef Ejecutivo (Común) · Pulpo Coral (Común) · Itamae (Raro) · Cocina Volcánica (Épico) · Estrella Dorada (Legendario) · Kraken Gourmet (Mítico)
+**Skins:** Asesina de la Tinta (Común) · Coral Rojo (Común) · Corsaria del Gremio (Raro) · Tinta Abisal (Épico) · Dama de Ébano (Legendario) · Reina Kraken (Mítico)
 
-**Entrada:** Sale de una cloche de plata gigante que se levanta con vapor.  
-**Victoria:** «¡Servido!» / «Un plato… exquisito.» / «¡A la mesa siete!»  
-**Derrota:** Aplaude con seis tentáculos, de mala gana.
+**Entrada:** Una nube de tinta estalla en el suelo; ella ya estaba allí, girando una daga entre los dedos.  
+**Victoria:** «Nunca viste la trampa. Nadie la ve.» / «Tinta y sangre. Mismo color.» / «Siguiente nombre de la lista.»  
+**Derrota:** Se envuelve en sus tentáculos y desaparece en tinta.
 
-**Voz/SFX:** Chisporroteo de aceite, campanilla de cocina y ventosas. · **Animación:** Cada tentáculo con desfase (overlap) — nunca se mueven todos a la vez. Camina sobre dos tentáculos con ondulación. Los utensilios rebotan con muelle al golpear.
+**Voz/SFX:** Siseos líquidos, filos metálicos y burbujeo de tinta. · **Animación:** Movimiento líquido y asimétrico: los tentáculos de la espalda se mueven con desfase como capas pesadas. Ataques de cuchillo rápidos en arcos bajos; pone trampas con un giro de muñeca.
 
 ---
 
-### 06 · GLITCH — *Error 404: Gato no Encontrado*
+### 06 · GLITCH — *El Fantasma de la Red*
 
-**Arquetipo:** Teletransporte · **Peso:** ligero (80) · **Elemento:** datos · **Paleta:** #17151f #26232f #22f0ff #ff2bd6 #8dff3a #8890a6
+**Arquetipo:** Teletransporte · **Peso:** ligero (80) · **Elemento:** datos · **Paleta:** #111118 #2a2a36 #22f0ff #ff2bd6 #8dff3a #8890a6
 
-> Un gato negro que se coló en un servidor y salió convertido en código. Existe en dos sitios a la vez, pero solo cuando nadie mira.
+> Una inteligencia de combate que escapó de un servidor militar y se construyó un cuerpo de fibra de carbono. Se mueve entre fotogramas: lo que ves de Glitch es siempre lo que ya ha pasado.
 
-**Personalidad:** Travieso, sarcástico y aburrido de la realidad. Se ríe con un «nya» comprimido.  
-**Silueta:** Gato estilizado con orejas puntiagudas, visor holográfico en franja y una cola larga en tres segmentos con punta luminosa.
+**Personalidad:** Burlona, imprevisible y fría como un algoritmo que ha aprendido a divertirse.  
+**Silueta:** Ninja ciberpunk de cuerpo fibroso negro, casco con orejas felinas y visor en V de neón, bufanda de datos que se descompone en píxeles de luz y dos hojas de energía.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -529,24 +537,24 @@ Andar 1.1 · Correr 2.1 · Dash 2.2 · Aire 1.1 (acel. 0.08) · Gravedad 0.12 ·
 | Lanz. arriba | **Subir a la Nube** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 6.3 | 90° | 65 | 72 | — |  |
 | Lanz. abajo | **Formatear** — Lanzamiento al suelo para iniciar combos. | 16 | 1 | 18 | 35 | 5.4 | 75° | 70 | 40 | — |  |
 
-**Skins:** Gato Negro (Común) · Terminal Ámbar (Común) · Hacker (Raro) · Virus (Épico) · Gato de la Suerte (Legendario) · Singularidad Felina (Mítico)
+**Skins:** Fantasma (Común) · Código Rojo (Común) · Ronin Digital (Raro) · Virus Esmeralda (Épico) · Núcleo de Oro (Legendario) · Singularidad (Mítico)
 
-**Entrada:** Se carga con una barra de progreso que se atasca en el 99 % y salta al 100 %.  
-**Victoria:** «GG EZ. Nya.» / «Has sido desconectado.» / «¿Has probado a apagarlo y encenderlo?»  
-**Derrota:** Aplaude en bucle, como un GIF.
+**Entrada:** La pantalla parpadea; Glitch se compila fragmento a fragmento de luz y abre los ojos del visor.  
+**Victoria:** «Error: oponente no encontrado.» / «Partida guardada. La tuya no.» / «Lag de tu parte.»  
+**Derrota:** Se congela, se pixela y se reinicia con un pitido.
 
-**Voz/SFX:** Bitcrush, ruido de módem y bips de 8 bits. · **Animación:** Animación «a saltos»: algunas poses se mantienen 2 frames y saltan (stepped) para sentirse digital. Los teletransportes dejan 2-3 fantasmas pixelados. La cola es lo único con física suave.
+**Voz/SFX:** Bitcrush, ruido de módem y bips de 8 bits. · **Animación:** Movimiento entrecortado: poses que saltan 1-2 frames (stutter controlado), post-imágenes de color. La bufanda tiene muelle; las hojas dejan estelas de datos.
 
 ---
 
-### 07 · BAJO — *DJ de las Profundidades*
+### 07 · CADENCIA — *La Bardo de Guerra*
 
-**Arquetipo:** Ondas de sonido · **Peso:** medio (92) · **Elemento:** sonido · **Paleta:** #ff9ec7 #ffe2ee #2b2350 #2bf5ff #ff3db8 #ffe14a
+**Arquetipo:** Ondas de sonido · **Peso:** medio (92) · **Elemento:** sonido · **Paleta:** #3a1f2e #b8862e #ff4f6a #2a2a3a #f0d9b0 #4ad0ff
 
-> Ajolote DJ residente de la Discoteca Abisal. Sus branquias son un ecualizador vivo y su mochila, dos altavoces que hacen temblar el fondo del lago.
+> Barda de una orden de guerreras que libraban batallas a ritmo de tambor. Su hacha-laúd, Resonancia, convierte cada acorde en una onda de choque. Recorre los campos de batalla buscando la canción perfecta: la del último golpe.
 
-**Personalidad:** Relajado, positivo y obsesionado con el ritmo. Todo lo convierte en un baile.  
-**Silueta:** Cabeza ancha y plana con seis branquias-ecualizador, sonrisa enorme, mochila de dos altavoces y cola gruesa con aleta.
+**Personalidad:** Carismática, intensa y teatral. Pelea como quien toca un concierto: con el público en el bolsillo.  
+**Silueta:** Guerrera atlética con melena trenzada, armadura de cuero con tachuelas de bronce, tambores de guerra a la cadera y un hacha de doble filo con cuerdas tensas en el mango.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -554,55 +562,55 @@ Andar 1.1 · Correr 2.1 · Dash 2.2 · Aire 1.1 (acel. 0.08) · Gravedad 0.12 ·
 
 Andar 0.95 · Correr 1.65 · Dash 1.7 · Aire 0.98 (acel. 0.06) · Gravedad 0.11 · Caída 1.7/2.7 · Saltos 2 · Salto 3.3/1.45 · Jumpsquat 4f · Tracción 0.1
 
-**Pasiva — Al Ritmo:** Suena un metrónomo a 120 BPM (las branquias parpadean). Atacar en el pulso (±4 frames) da +15 % de daño y deja una nota que se acumula: con 4 notas, el siguiente especial es doble.
+**Pasiva — Al Compás:** Un pulso de 120 BPM marca el ritmo (los tambores brillan). Atacar en el pulso (±4 frames) da +15 % de daño y suma una nota; con 4 notas, el siguiente especial es doble.
 
 | Ataque | Nombre | Inicio | Activo | Final | Total | Daño % | Ángulo | BKB | KBG | Lag ater. | Notas |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
-| Jab 1 | **Scratch** — Golpe con la palma como quien rasca un vinilo. | 3 | 2 | 12 | 17 | 2.5 | 75° | 20 | 25 | — |  |
-| Jab 2 | **Rewind** — Rasca hacia atrás. | 3 | 2 | 12 | 17 | 2.5 | 75° | 20 | 25 | — |  |
-| Jab 3 | **Drop** — Onda de bajo frontal. | 6 | 4 | 20 | 30 | 5 | 40° | 55 | 72 | — |  |
-| Tilt lateral | **Bajo Profundo** — Patada con onda de graves. | 7 | 4 | 18 | 29 | 9 | 38° | 35 | 85 | — |  |
-| Tilt arriba | **Hi-Hat** — Palmada por encima con chispas. | 5 | 5 | 15 | 25 | 7 | 92° | 35 | 88 | — |  |
-| Tilt abajo | **Bombo** — Golpe de cola al suelo que hace vibrar. | 6 | 3 | 16 | 25 | 6 | 70° | 45 | 55 | — |  |
-| Ataque en carrera | **Moonwalk Inverso** — Se desliza bailando con el hombro por delante. | 8 | 8 | 22 | 38 | 8 | 50° | 55 | 70 | — |  |
-| Smash lateral | **Subwoofer** — Los altavoces giran al frente y escupen una onda brutal. | 15 | 5 | 32 | 52 | 16 | auto | 40 | 98 | — | charge |
-| Smash arriba | **Fuegos de Escenario** — Columnas de luz y sonido hacia arriba. | 12 | 8 | 30 | 50 | 15 | 90° | 30 | 96 | — | charge, multihit |
-| Smash abajo | **Breakbeat** — Gira sobre la cabeza con ondas a ambos lados. | 11 | 8 | 30 | 49 | 14 | 30° | 40 | 90 | — | charge |
-| Aéreo neutro | **Vinilo** — Gira como un disco. | 5 | 12 | 18 | 35 | 8 | auto | 25 | 85 | 8 |  |
-| Aéreo delante | **Crossfader** — Barrido frontal con la mano. | 7 | 4 | 18 | 29 | 9 | 45° | 30 | 88 | 8 |  |
-| Aéreo atrás | **Coletazo** — Cola gruesa hacia atrás. | 8 | 3 | 20 | 31 | 12 | auto | 25 | 98 | 10 |  |
-| Aéreo arriba | **Branquias Láser** — Las branquias disparan un pulso hacia arriba. | 6 | 5 | 18 | 29 | 8 | 85° | 30 | 92 | 7 |  |
-| Aéreo abajo | **Bass Drop** — Cae con una onda sónica hacia abajo; meteórico. | 13 | 5 | 26 | 44 | 11 | 275° | 25 | 80 | 14 | spike |
-| Especial neutro | **Onda Sónica** — Dispara un anillo de sonido que crece con la distancia. | 12 | 40 | 22 | 74 | 7 | 45° | 40 | 55 | — | projectile |
-| Especial lateral | **Muro de Altavoces** — Planta un altavoz que emite pulsos 4 s. | 16 | 240 | 22 | 278 | 3 | 60° | 40 | 30 | — | trap |
-| Especial arriba | **Cohete de Graves** — Los altavoces apuntan al suelo y lo impulsan con una onda. | 8 | 16 | 26 | 50 | 8 | 80° | 50 | 60 | — | recovery |
-| Especial abajo | **Cambio de Pista** — Cambia el BPM (90/120/150): más rápido, menos daño por nota. | 10 | 1 | 16 | 27 | 0 | 0° | 0 | 0 | — | utility |
-| SÚPER | **Fiesta Final** — Bajo pincha en una cabina gigante; el escenario se convierte en discoteca y cada beat es una explosión. | 8 | 80 | 50 | 138 | 36 | 70° | 90 | 85 | — | super, cinematic |
-| Agarre | **Abrazo de Pista** — Agarre estándar. | 7 | 2 | 30 | 39 | 0 | 0° | 0 | 0 | — | grab |
-| Golpe agarrado | **Beat** — Golpe rápido al agarrado. | 1 | 1 | 6 | 8 | 1.3 | auto | 30 | 0 | — |  |
-| Lanz. delante | **Pase de Baile** — Lanzamiento hacia delante. | 12 | 1 | 18 | 31 | 8 | 45° | 55 | 70 | — |  |
-| Lanz. atrás | **Giro Vuelta** — Lanzamiento hacia atrás, el que más mata. | 14 | 1 | 20 | 35 | 10 | 135° | 60 | 78 | — |  |
-| Lanz. arriba | **Al Escenario** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 7 | 90° | 65 | 72 | — |  |
-| Lanz. abajo | **Mosh Pit** — Lanzamiento al suelo para iniciar combos. | 16 | 1 | 18 | 35 | 6 | 75° | 70 | 40 | — |  |
+| Jab 1 | **Golpe de Mango** — Empujón con el mango del hacha. | 3 | 2 | 12 | 17 | 2.5 | 75° | 20 | 25 | — |  |
+| Jab 2 | **Contratiempo** — Revés con el filo. | 3 | 2 | 12 | 17 | 2.5 | 75° | 20 | 25 | — |  |
+| Jab 3 | **Acorde Final** — Rasgueo que libera una onda corta. | 6 | 4 | 20 | 30 | 5 | 40° | 55 | 72 | — |  |
+| Tilt lateral | **Tajo Grave** — Barrido horizontal de hacha. | 7 | 4 | 18 | 29 | 9 | 38° | 35 | 85 | — |  |
+| Tilt arriba | **Platillo** — Golpe en arco por encima. | 5 | 5 | 15 | 25 | 7 | 92° | 35 | 88 | — |  |
+| Tilt abajo | **Redoble** — Golpe bajo con el tambor. | 6 | 3 | 16 | 25 | 6 | 70° | 45 | 55 | — |  |
+| Ataque en carrera | **Carga de Batalla** — Embestida con el hacha por delante. | 8 | 8 | 22 | 38 | 8 | 50° | 55 | 70 | — |  |
+| Smash lateral | **Fortissimo** — Hachazo cargado con onda de choque. | 15 | 5 | 32 | 52 | 16 | auto | 40 | 98 | — | charge |
+| Smash arriba | **Crescendo** — Alza el hacha y estalla un acorde vertical. | 12 | 8 | 30 | 50 | 15 | 90° | 30 | 96 | — | charge, multihit |
+| Smash abajo | **Tambores de Guerra** — Golpea el suelo a ambos lados al compás. | 11 | 8 | 30 | 49 | 14 | 30° | 40 | 90 | — | charge |
+| Aéreo neutro | **Molinete** — Gira con el hacha. | 5 | 12 | 18 | 35 | 8 | auto | 25 | 85 | 8 |  |
+| Aéreo delante | **Tajo Aéreo** — Hachazo frontal. | 7 | 4 | 18 | 29 | 9 | 45° | 30 | 88 | 8 |  |
+| Aéreo atrás | **Coz** — Patada trasera. | 8 | 3 | 20 | 31 | 12 | auto | 25 | 98 | 10 |  |
+| Aéreo arriba | **Arpegio** — Barrido ascendente del hacha. | 6 | 5 | 18 | 29 | 8 | 85° | 30 | 92 | 7 |  |
+| Aéreo abajo | **Golpe de Bombo** — Cae con el hacha hacia abajo. | 13 | 5 | 26 | 44 | 11 | 275° | 25 | 80 | 14 | spike |
+| Especial neutro | **Onda Sónica** — Un acorde lanza una onda de choque que atraviesa. | 12 | 40 | 22 | 74 | 7 | 45° | 40 | 55 | — | projectile |
+| Especial lateral | **Muro de Sonido** — Planta un tambor de guerra que emite ondas. | 16 | 240 | 22 | 278 | 3 | 60° | 40 | 30 | — | trap |
+| Especial arriba | **Ascenso Armónico** — La resonancia la impulsa hacia arriba. | 8 | 16 | 26 | 50 | 8 | 80° | 50 | 60 | — | recovery |
+| Especial abajo | **Cambio de Ritmo** — Cambia el tempo: el pulso se acelera durante 5 s. | 10 | 1 | 16 | 27 | 0 | 0° | 0 | 0 | — | utility |
+| SÚPER | **Himno de Guerra** — Un coro de guerreras espectrales aparece tras ella; el último acorde arrasa el escenario. | 8 | 80 | 50 | 138 | 36 | 70° | 90 | 85 | — | super, cinematic |
+| Agarre | **Agarre** — Sujeta con la mano libre. | 7 | 2 | 30 | 39 | 0 | 0° | 0 | 0 | — | grab |
+| Golpe agarrado | **Golpe de Pomo** — Golpe con el pomo. | 1 | 1 | 6 | 8 | 1.3 | auto | 30 | 0 | — |  |
+| Lanz. delante | **Empujón** — Lanza hacia delante. | 12 | 1 | 18 | 31 | 8 | 45° | 55 | 70 | — |  |
+| Lanz. atrás | **Giro de Baile** — Gira y lanza hacia atrás. | 14 | 1 | 20 | 35 | 10 | 135° | 60 | 78 | — |  |
+| Lanz. arriba | **Al Escenario** — Lanza hacia arriba. | 12 | 1 | 22 | 35 | 7 | 90° | 65 | 72 | — |  |
+| Lanz. abajo | **Mosh** — Lo estampa contra el suelo. | 16 | 1 | 18 | 35 | 6 | 75° | 70 | 40 | — |  |
 
-**Skins:** DJ Rosa (Común) · Leucístico (Común) · Disco 78 (Raro) · Lo-Fi Lluvioso (Épico) · Disco de Oro (Legendario) · Frecuencia Cósmica (Mítico)
+**Skins:** Bardo de Guerra (Común) · Cántico de Hielo (Común) · Valquiria del Ritmo (Raro) · Distorsión (Épico) · Diva de Oro (Legendario) · Sinfonía Astral (Mítico)
 
-**Entrada:** Cae de techo sobre una plataforma con focos, hace scratch y suena un drop.  
-**Victoria:** «¡Eso es lo que yo llamo un DROP!» / «Gracias, ¡buenas noches, abismo!» / «¡Otra! ¡Otra!»  
-**Derrota:** Aplaude al ritmo, sin perder el compás.
+**Entrada:** Un redoble de tambores; ella entra girando el hacha y rasga un acorde que hace vibrar el suelo.  
+**Victoria:** «¡Y ese es el final de la canción!» / «Ni una nota fuera de tiempo.» / «¡Otra! ¡Otra!»  
+**Derrota:** Apoya el hacha y aplaude al ritmo, sonriendo.
 
-**Voz/SFX:** Scratches, bombos, efectos de filtro y burbujas. · **Animación:** Todo sincronizado al BPM: el idle rebota al pulso, los ataques acaban en el beat. Cabeceo constante. Las branquias se animan como barras de ecualizador (escala, no rotación).
+**Voz/SFX:** Tambores, cuerdas graves distorsionadas y ondas de choque. · **Animación:** Todo va a tempo: el idle marca el pulso con el pie, los ataques caen en el tiempo fuerte. Giros amplios del hacha con follow-through largo; la melena trenzada con muelle.
 
 ---
 
-### 08 · MAREJADA — *Capitán del Arrecife*
+### 08 · MAREJADA — *El Capitán de la Marea Negra*
 
-**Arquetipo:** Pesado de alcance · **Peso:** pesado (118) · **Elemento:** agua · **Paleta:** #5d7b96 #e6edf2 #ff6b4a #e9dcc0 #ffc93d #4a4e58
+**Arquetipo:** Pesado de alcance · **Peso:** pesado (118) · **Elemento:** agua · **Paleta:** #5d7b96 #2c3a4a #e6edf2 #7a2a22 #c9a24a #ff6b4a
 
-> Tiburón martillo capitán de un galeón hundido. Lleva una armadura de coral que le creció encima en cien años de naufragio y un ancla atada a una cadena.
+> Capitán de una flota corsaria que se hundió en la tormenta del siglo. Marejada volvió del fondo transformado en tiburón martillo, arrastrando el ancla de su barco. Sigue reclamando los mares, ahora a golpes.
 
-**Personalidad:** Bravucón, leal a su tripulación y supersticioso. Canta saloma mientras pelea.  
-**Silueta:** Cabeza en martillo inconfundible con ojos en los extremos, aleta dorsal atravesando una capa-vela remendada y un ancla gigante con cadena.
+**Personalidad:** Bravo, ruidoso y generoso con sus aliados. Cruel con los que le niegan un brindis.  
+**Silueta:** Corpachón de tiburón martillo con piel gris surcada de cicatrices, abrigo de capitán raído, parche en un ojo, coral incrustado en el hombro y un ancla gigante encadenada.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -641,24 +649,24 @@ Andar 0.78 · Correr 1.45 · Dash 1.55 · Aire 0.9 (acel. 0.045) · Gravedad 0.1
 | Lanz. arriba | **Géiser** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 7.8 | 90° | 65 | 72 | — |  |
 | Lanz. abajo | **Al Fondo** — Lanzamiento al suelo para iniciar combos. | 16 | 1 | 18 | 35 | 6.7 | 75° | 70 | 40 | — |  |
 
-**Skins:** Capitán (Común) · Tiburón Tigre (Común) · Almirante (Raro) · Galeón Fantasma (Épico) · Tesoro Maldito (Legendario) · Leviatán (Mítico)
+**Skins:** Capitán de la Marea (Común) · Tiburón Blanco (Común) · Almirante (Raro) · Leviatán (Épico) · Tesoro Maldito (Legendario) · Rey de las Tormentas (Mítico)
 
-**Entrada:** Llega en una barca de remos que naufraga a sus pies; él sale caminando del agua.  
-**Victoria:** «¡Al fondo con todos!» / «¡Ron para la tripulación!» / «El mar siempre se lo cobra.»  
-**Derrota:** Aplaude con un golpe de ancla en el suelo.
+**Entrada:** Una ola rompe contra el escenario y lo deja allí, plantado, con el ancla al hombro.  
+**Victoria:** «¡Al fondo con él!» / «¡Ron para todos menos para ti!» / «El mar siempre cobra.»  
+**Derrota:** Se quita el sombrero y lo lleva al pecho.
 
-**Voz/SFX:** Cadenas, crujir de madera, olas y campana de barco. · **Animación:** Peso y balanceo marinero: camina con la pata de palo cojeando. El ancla tiene inercia enorme (la anticipación de los smash es el ancla tomando vuelo). La vela ondea siempre.
+**Voz/SFX:** Cadenas, crujir de madera, olas y campana de barco. · **Animación:** Bamboleo de marinero: el peso cae de un lado a otro. El ancla se arrastra y gira con inercia enorme; los faldones del abrigo y la cadena llevan muelles.
 
 ---
 
-### 09 · MORILLA — *Bruja del Sotobosque*
+### 09 · MORILLA — *La Bruja de las Esporas*
 
-**Arquetipo:** Estados alterados · **Peso:** ligero (82) · **Elemento:** esporas · **Paleta:** #8e3fd6 #f6e8ff #ffe6d1 #5f9b3a #6bff8a #ff5fd2
+**Arquetipo:** Estados alterados · **Peso:** ligero (82) · **Elemento:** esporas · **Paleta:** #5a2a6a #e8dcc8 #9ad65a #2a1f2a #c8603a #6af0c8
 
-> Seta bruja que nació en un círculo de hadas. Destila pociones con rocío y esporas; algunas curan, otras convierten a sus rivales en rana (por unos segundos).
+> Una hechicera que se adentró en el bosque podrido para estudiar la muerte y volvió con el micelio creciéndole bajo la piel. Sus esporas sanan, envenenan o enloquecen, según su humor.
 
-**Personalidad:** Misteriosa, cotilla y muy despistada con las etiquetas de sus pociones. Se ríe con un «jijiji» húmedo.  
-**Silueta:** Sombrero-seta enorme y caído en punta, cuerpo pequeño envuelto en túnica de musgo y un caldero colgando.
+**Personalidad:** Curiosa, macabra y burlona. Ve a sus rivales como especímenes.  
+**Silueta:** Hechicera delgada con sombrero de seta enorme de ala caída, capa harapienta de hongos y líquenes, piel pálida con manchas, y un bastón retorcido coronado por un hongo luminoso.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -697,24 +705,24 @@ Andar 0.9 · Correr 1.5 · Dash 1.55 · Aire 0.98 (acel. 0.06) · Gravedad 0.095
 | Lanz. arriba | **Seta Saltarina** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 6.3 | 90° | 65 | 72 | — |  |
 | Lanz. abajo | **Compost** — Lanzamiento al suelo para iniciar combos. | 16 | 1 | 18 | 35 | 5.4 | 75° | 70 | 40 | — |  |
 
-**Skins:** Amanita Púrpura (Común) · Matamoscas (Común) · Boticaria (Raro) · Bioluminiscente (Épico) · Trufa Dorada (Legendario) · Reina del Micelio (Mítico)
+**Skins:** Bruja de las Esporas (Común) · Rebozuelo (Común) · Alquimista (Raro) · Plaga Carmesí (Épico) · Reina del Micelio (Legendario) · Madre Fúngica (Mítico)
 
-**Entrada:** Brota del suelo como una seta, se sacude la tierra y se ajusta el sombrero.  
-**Victoria:** «Jijiji… ¿quién quiere probar otra?» / «La etiqueta decía «tónico».» / «El bosque siempre gana.»  
-**Derrota:** Aplaude y una seta le brota en la cabeza.
+**Entrada:** Brota un círculo de setas; ella sale del suelo entre esporas, riéndose.  
+**Victoria:** «Qué espécimen tan interesante.» / «Crecerás… de otra forma.» / «Todo se pudre. Tú, primero.»  
+**Derrota:** Se deshace en esporas que vuelven a formar setas.
 
-**Voz/SFX:** Burbujeo de caldero, «plop» de setas y cristal tintineante. · **Animación:** Flota muy poco (la túnica roza el suelo). El sombrero tiene un retraso enorme y la punta se dobla. Todo con aire de cuento: arcos amplios, poses teatrales de bruja.
+**Voz/SFX:** Burbujeo de caldero, «plop» de setas y cristal tintineante. · **Animación:** Movimientos sinuosos y encorvados, de bruja: dedos que se abren, cabeza ladeada, risa con los hombros. La capa de hongos se mece y suelta esporas.
 
 ---
 
-### 10 · PRISMA — *El Gran Ilusionista*
+### 10 · PRISMA — *El Ilusionista de Mil Caras*
 
-**Arquetipo:** Ilusiones · **Peso:** medio (90) · **Elemento:** prisma · **Paleta:** #ff5a5a #ffd04a #4ae07a #4aa8ff #b04aff #1c1a2b
+**Arquetipo:** Ilusiones · **Peso:** medio (90) · **Elemento:** ilusión · **Paleta:** #1c1a2b #2fbfa0 #8a3cff #c8203f #ffcf4a #f2f0f8
 
-> Camaleón mago cuyas escamas son cristales que descomponen la luz. Su número estrella: desaparecer en mitad de un combate… y reaparecer detrás de ti.
+> Un ladrón camaleónico que robó un circo entero… y luego lo dirigió durante diez años sin que nadie se diera cuenta. Su piel cambia de color con su humor y su bastón-estoque nunca está donde parece.
 
-**Personalidad:** Elegante, vanidoso y teatral. Hace una reverencia con la chistera ante cada aplauso, incluso los que no existen.  
-**Silueta:** Camaleón erguido con chistera alta, ojos de torreta que miran cada uno a un lado, cola en espiral y varita.
+**Personalidad:** Elegante, teatral y tramposo. Hace reverencias incluso cuando hace trampas.  
+**Silueta:** Camaleón esbelto con levita negra de cola larga, chaleco carmesí, sombrero de copa, ojos de torreta independientes, cola enroscada y un bastón-estoque de cristal.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -753,24 +761,24 @@ Andar 0.95 · Correr 1.7 · Dash 1.75 · Aire 1 (acel. 0.065) · Gravedad 0.115 
 | Lanz. arriba | **Levitación** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 7 | 90° | 65 | 72 | — |  |
 | Lanz. abajo | **Serrar en Dos** — Lanzamiento al suelo para iniciar combos. | 16 | 1 | 18 | 35 | 6 | 75° | 70 | 40 | — |  |
 
-**Skins:** Ilusionista (Común) · Cine Mudo (Común) · Maestro de Pista (Raro) · Laberinto de Espejos (Épico) · Gran Gala (Legendario) · Quimera Prismática (Mítico)
+**Skins:** Mil Caras (Común) · Carmín (Común) · Gran Maestro (Raro) · Espejismo (Épico) · Joya Viviente (Legendario) · Arlequín Cósmico (Mítico)
 
-**Entrada:** La chistera cae del cielo, rebota… y Prisma sale de ella.  
-**Victoria:** «¡Y para mi próximo truco…!» / «Gracias, gracias, sois un público maravilloso.» / «¿Dónde está? Exacto.»  
-**Derrota:** Aplaude y desaparece de vergüenza en una nube de humo.
+**Entrada:** Una nube de humo morado; cuando se disipa, hace una reverencia con el sombrero en la mano.  
+**Victoria:** «¡Y para mi siguiente truco… desaparezco!» / «El ojo siempre mira donde no debe.» / «Aplausos, por favor.»  
+**Derrota:** Saluda con el sombrero y se esfuma en humo.
 
-**Voz/SFX:** Redobles, «tachán» de metales, cristales y confeti. · **Animación:** Movimientos de mago de escenario: manos abiertas, pausas dramáticas antes del truco (hold de 4-6 frames). Cada ojo se anima por separado. Las transiciones de invisibilidad usan un dithering arcoíris.
+**Voz/SFX:** Redobles, «tachán» de metales, cristales y confeti. · **Animación:** Florituras de esgrima y de escenario: giros de bastón, reverencias, pasos de baile. Los ojos se mueven por separado; la cola se enrosca y desenrosca con muelle.
 
 ---
 
-### 11 · RODABLO — *El Pleno Perfecto*
+### 11 · BALUARTE — *La Fortaleza Rodante*
 
-**Arquetipo:** Embestidas · **Peso:** pesado (112) · **Elemento:** impacto · **Paleta:** #2a5bd7 #5b8cff #e0ab8a #b98a6e #ffb02e #ff4a5a
+**Arquetipo:** Embestidas · **Peso:** pesado (112) · **Elemento:** impacto · **Paleta:** #8a6a4a #4a3a2a #d9c08a #2a2a30 #c23a2e #b8b8c0
 
-> Armadillo campeón de la liga de bolos subterránea. Su caparazón es una bola de bolos de competición con gemas de ámbar incrustadas. Nunca ha fallado un pleno… ni un placaje.
+> Un guerrero pangolín de una legión de asedio, criado para derribar murallas. Su cuerpo está cubierto de escamas como placas de armadura; cuando se enrosca, se convierte en un ariete imparable que ninguna puerta ha resistido.
 
-**Personalidad:** Bonachón, competitivo y supersticioso con su toalla de la suerte. Habla de sí mismo en tercera persona.  
-**Silueta:** Bola azul brillante con tres agujeros como espalda, hocico largo con orejas grandes, cinta en la frente y zapatillas de bolos bicolores.
+**Personalidad:** Terco, honorable y directo. Cree que cualquier problema se arregla atravesándolo.  
+**Silueta:** Corpachón encorvado cubierto de escamas de pangolín como armadura de placas solapadas, garras enormes, hocico alargado, cola gruesa blindada y hombreras con púas.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -778,55 +786,55 @@ Andar 0.95 · Correr 1.7 · Dash 1.75 · Aire 1 (acel. 0.065) · Gravedad 0.115 
 
 Andar 0.85 · Correr 1.75 · Dash 1.85 · Aire 0.9 (acel. 0.05) · Gravedad 0.12 · Caída 1.9/2.9 · Saltos 2 · Salto 3/1.3 · Jumpsquat 5f · Tracción 0.09
 
-**Pasiva — Caparazón de Competición:** Mientras rueda (especial lateral, ataque en carrera o roll) bloquea todos los proyectiles frontales. Encadenar 3 golpes rodando da un «Pleno»: +10 % al siguiente ataque.
+**Pasiva — Coraza de Escamas:** Mientras rueda (especial lateral, ataque en carrera o rodar) bloquea todos los proyectiles frontales. Encadenar 3 golpes rodando da «Asedio»: +10 % al siguiente ataque.
 
 | Ataque | Nombre | Inicio | Activo | Final | Total | Daño % | Ángulo | BKB | KBG | Lag ater. | Notas |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
-| Jab 1 | **Zarpa** — Zarpazo corto. | 4 | 2 | 13 | 19 | 3 | 75° | 20 | 28 | — |  |
-| Jab 2 | **Hocicazo** — Golpe con el hocico. | 4 | 2 | 14 | 20 | 3 | 75° | 20 | 28 | — |  |
-| Jab 3 | **Bolazo** — Se hace bola un instante y embiste. | 7 | 4 | 22 | 33 | 6 | 40° | 55 | 80 | — |  |
-| Tilt lateral | **Lanzamiento** — Gesto de lanzar una bola: golpe bajo de largo recorrido. | 9 | 4 | 20 | 33 | 10 | 35° | 40 | 85 | — |  |
-| Tilt arriba | **Orejas Arriba** — Sacudida de orejas y caparazón hacia arriba. | 7 | 5 | 18 | 30 | 9 | 92° | 40 | 92 | — |  |
-| Tilt abajo | **Bolo Bajo** — Coletazo a ras de suelo. | 6 | 3 | 16 | 25 | 7 | 70° | 45 | 55 | — |  |
-| Ataque en carrera | **Strike** — Rueda hacia delante como bola: bloquea proyectiles. | 6 | 16 | 24 | 46 | 10 | 45° | 60 | 75 | — | armor-projectile |
-| Smash lateral | **Pleno** — Embestida de caparazón con el impulso de todo el cuerpo. | 16 | 5 | 34 | 55 | 19 | 40° | 40 | 98 | — | charge |
-| Smash arriba | **Bola al Aire** — Salta como una bola hacia arriba. | 13 | 6 | 32 | 51 | 16 | 88° | 35 | 98 | — | charge |
-| Smash abajo | **Bolera** — Gira sobre la espalda golpeando a los dos lados. | 12 | 10 | 32 | 54 | 15 | 30° | 40 | 92 | — | charge, multihit |
-| Aéreo neutro | **Bola Aérea** — Se enrosca en el aire. Hitbox enorme. | 6 | 14 | 20 | 40 | 9 | auto | 25 | 88 | 8 |  |
-| Aéreo delante | **Garras** — Zarpazo aéreo doble. | 8 | 6 | 20 | 34 | 10 | 45° | 30 | 88 | 10 |  |
-| Aéreo atrás | **Colaplazo** — Cola blindada hacia atrás. | 9 | 3 | 22 | 34 | 13 | auto | 25 | 98 | 10 |  |
-| Aéreo arriba | **Voltereta** — Voltereta con el caparazón arriba. | 7 | 6 | 20 | 33 | 10 | 85° | 30 | 95 | 9 |  |
-| Aéreo abajo | **Bola de Demolición** — Cae como una bola de bolos. | 12 | 20 | 28 | 60 | 13 | 270° | 25 | 80 | 18 | spike |
-| Especial neutro | **Bolo Bomba** — Lanza un bolo que rueda y explota al tocar algo. | 16 | 60 | 24 | 100 | 9 | 50° | 45 | 65 | — | projectile |
-| Especial lateral | **Rodada Cargada** — Carga girando en el sitio y sale disparado. Dirigible, bloquea proyectiles. | 10 | 40 | 26 | 76 | 13 | 40° | 55 | 80 | — | charge, armor-projectile |
-| Especial arriba | **Rebote de Pista** — Rebota hacia arriba enroscado tres veces. | 6 | 24 | 28 | 58 | 8 | 80° | 45 | 55 | — | recovery, multihit |
-| Especial abajo | **Bolos en Pie** — Coloca tres bolos que bloquean y caen sobre quien los golpee. | 18 | 240 | 20 | 278 | 7 | 60° | 40 | 50 | — | trap |
-| SÚPER | **Pleno Galáctico** — El escenario se convierte en una pista de bolos interminable; Rodablo rueda a velocidad cósmica y el rival vuela con los diez bolos. | 8 | 30 | 60 | 98 | 38 | 45° | 90 | 85 | — | super, cinematic |
-| Agarre | **Abrazo de Bola** — Agarre estándar. | 8 | 2 | 30 | 40 | 0 | 0° | 0 | 0 | — | grab |
-| Golpe agarrado | **Hocicazo** — Golpe rápido al agarrado. | 1 | 1 | 6 | 8 | 1.5 | auto | 30 | 0 | — |  |
-| Lanz. delante | **Lanzamiento Perfecto** — Lanzamiento hacia delante. | 12 | 1 | 18 | 31 | 9 | 45° | 55 | 70 | — |  |
-| Lanz. atrás | **Efecto** — Lanzamiento hacia atrás, el que más mata. | 14 | 1 | 20 | 35 | 11.2 | 135° | 60 | 78 | — |  |
-| Lanz. arriba | **Bola Alta** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 7.8 | 90° | 65 | 72 | — |  |
-| Lanz. abajo | **Al Canal** — Lanzamiento al suelo para iniciar combos. | 16 | 1 | 18 | 35 | 6.7 | 75° | 70 | 40 | — |  |
+| Jab 1 | **Zarpazo** — Golpe con la garra. | 4 | 2 | 13 | 19 | 3 | 75° | 20 | 28 | — |  |
+| Jab 2 | **Contra-Zarpazo** — Golpe con la otra garra. | 4 | 2 | 14 | 20 | 3 | 75° | 20 | 28 | — |  |
+| Jab 3 | **Hocicazo** — Cabezazo blindado. | 7 | 4 | 22 | 33 | 6 | 40° | 55 | 80 | — |  |
+| Tilt lateral | **Garra de Asedio** — Zarpazo largo. | 9 | 4 | 20 | 33 | 10 | 35° | 40 | 85 | — |  |
+| Tilt arriba | **Escamas Erizadas** — Eriza las escamas por encima. | 7 | 5 | 18 | 30 | 9 | 92° | 40 | 92 | — |  |
+| Tilt abajo | **Barrido de Cola** — Coletazo bajo. | 6 | 3 | 16 | 25 | 7 | 70° | 45 | 55 | — |  |
+| Ataque en carrera | **Ariete** — Embestida enroscado. | 6 | 16 | 24 | 46 | 10 | 45° | 60 | 75 | — | armor-projectile |
+| Smash lateral | **Rompemurallas** — Doble zarpazo cargado. | 16 | 5 | 34 | 55 | 19 | 40° | 40 | 98 | — | charge |
+| Smash arriba | **Catapulta** — Se enrosca y sale disparado hacia arriba. | 13 | 6 | 32 | 51 | 16 | 88° | 35 | 98 | — | charge |
+| Smash abajo | **Terremoto** — Golpe de cola y garras a ambos lados. | 12 | 10 | 32 | 54 | 15 | 30° | 40 | 92 | — | charge, multihit |
+| Aéreo neutro | **Bola de Escamas** — Se enrosca en el aire. | 6 | 14 | 20 | 40 | 9 | auto | 25 | 88 | 8 |  |
+| Aéreo delante | **Garra Aérea** — Zarpazo frontal. | 8 | 6 | 20 | 34 | 10 | 45° | 30 | 88 | 10 |  |
+| Aéreo atrás | **Cola de Maza** — Coletazo trasero. | 9 | 3 | 22 | 34 | 13 | auto | 25 | 98 | 10 |  |
+| Aéreo arriba | **Voltereta** — Rueda hacia arriba. | 7 | 6 | 20 | 33 | 10 | 85° | 30 | 95 | 9 |  |
+| Aéreo abajo | **Bola de Demolición** — Cae enroscado. | 12 | 20 | 28 | 60 | 13 | 270° | 25 | 80 | 18 | spike |
+| Especial neutro | **Escama Arrojadiza** — Lanza una escama afilada que gira. | 16 | 60 | 24 | 100 | 9 | 50° | 45 | 65 | — | projectile |
+| Especial lateral | **Rodada de Asedio** — Rueda cargada que atraviesa proyectiles. | 10 | 40 | 26 | 76 | 13 | 40° | 55 | 80 | — | charge, armor-projectile |
+| Especial arriba | **Rebote Blindado** — Rebota hacia arriba enroscado. | 6 | 24 | 28 | 58 | 8 | 80° | 45 | 55 | — | recovery, multihit |
+| Especial abajo | **Púas** — Planta púas de escama en el suelo. | 18 | 240 | 20 | 278 | 7 | 60° | 40 | 50 | — | trap |
+| SÚPER | **Asedio Final** — Se enrosca y rueda por el escenario arrasándolo todo, rebotando contra paredes invisibles cada vez más rápido. | 8 | 30 | 60 | 98 | 38 | 45° | 90 | 85 | — | super, cinematic |
+| Agarre | **Abrazo de Garras** — Agarre con las garras. | 8 | 2 | 30 | 40 | 0 | 0° | 0 | 0 | — | grab |
+| Golpe agarrado | **Cabezazo** — Golpe con el hocico. | 1 | 1 | 6 | 8 | 1.5 | auto | 30 | 0 | — |  |
+| Lanz. delante | **Lanzamiento** — Lanza hacia delante. | 12 | 1 | 18 | 31 | 9 | 45° | 55 | 70 | — |  |
+| Lanz. atrás | **Volteo** — Volteo por encima. | 14 | 1 | 20 | 35 | 11.2 | 135° | 60 | 78 | — |  |
+| Lanz. arriba | **Catapulta** — Lo lanza hacia arriba. | 12 | 1 | 22 | 35 | 7.8 | 90° | 65 | 72 | — |  |
+| Lanz. abajo | **Aplastar** — Lo aplasta rodando encima. | 16 | 1 | 18 | 35 | 6.7 | 75° | 70 | 40 | — |  |
 
-**Skins:** Bola Azul (Común) · Rubí (Común) · Liga del 75 (Raro) · Bola de Lava (Épico) · Bola de Oro 300 (Legendario) · Planetoide (Mítico)
+**Skins:** Fortaleza Rodante (Común) · Pizarra (Común) · Legionario (Raro) · Magma (Épico) · Coraza Real (Legendario) · Bastión Titánico (Mítico)
 
-**Entrada:** Entra rodando por una pista de bolos y derriba diez bolos al frenar.  
-**Victoria:** «¡Rodablo hace PLENO!» / «Trescientos puntos. Como siempre.» / «Que alguien me pase la toalla.»  
-**Derrota:** Aplaude con resignación deportiva.
+**Entrada:** Rueda a toda velocidad, frena levantando polvo y se despliega golpeando el suelo con las garras.  
+**Victoria:** «Ninguna muralla aguanta.» / «Siguiente puerta.» / «Duro por fuera. Más duro por dentro.»  
+**Derrota:** Se enrosca, gruñe y se vuelve a desplegar con dignidad.
 
-**Voz/SFX:** Estruendo de bolos, rodar sobre madera y aplausos de bolera. · **Animación:** Transiciones constantes de bípedo a bola: el enroscado dura 3 frames y se ve como un muelle. Mucho squash al rebotar. Las orejas rebotan con retraso.
+**Voz/SFX:** Escamas que chocan, gruñidos y rodadas sobre piedra. · **Animación:** Pesado y compacto; al cargar se enrosca en una bola de escamas que rueda con chispas. Las garras se arrastran; la cola blindada contrapesa cada golpe.
 
 ---
 
-### 12 · TRUENA — *Dragona de la Tormenta*
+### 12 · TRUENA — *La Dragona de la Tormenta*
 
-**Arquetipo:** Aérea · **Peso:** medio (88) · **Elemento:** rayo · **Paleta:** #eef2fa #5f6f9c #3b4460 #ffe94a #7cf3ff #8fa0c8
+**Arquetipo:** Aérea · **Peso:** medio (88) · **Elemento:** rayo · **Paleta:** #4a5a7a #eef2fa #ffe94a #7cf3ff #2a3048 #8fa0c8
 
-> Dragona serpiente nacida dentro de una tormenta de verano. Cuando se enfada llueve; cuando se ríe, caen rayos. Odia el suelo: dice que es «demasiado plano».
+> Hija de un dragón de tormenta y de una guerrera de las montañas. Truena nació durante un huracán y aprendió a volar antes que a andar. Sus cuernos atraen el rayo y su melena es una nube viva.
 
-**Personalidad:** Orgullosa, juguetona y caprichosa como el tiempo. Cambia de humor de golpe.  
-**Silueta:** Cuerpo de nube en forma de S flotando, cabeza de dragón con cuernos de rayo en zigzag, bigotes larguísimos y cola que termina en relámpago.
+**Personalidad:** Impetuosa, orgullosa y salvaje. Le encanta el riesgo; odia el suelo.  
+**Silueta:** Guerrera dragona de escamas pizarra con melena de nubes blancas, cuernos de rayo, alas membranosas, cola larga terminada en punta y garras que chisporrotean.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -865,24 +873,24 @@ Andar 0.9 · Correr 1.6 · Dash 1.65 · Aire 1.2 (acel. 0.085) · Gravedad 0.08 
 | Lanz. arriba | **Tromba** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 7 | 90° | 65 | 72 | — |  |
 | Lanz. abajo | **Rayo a Tierra** — Lanzamiento al suelo para iniciar combos. | 16 | 1 | 18 | 35 | 6 | 75° | 70 | 40 | — |  |
 
-**Skins:** Tormenta de Verano (Común) · Atardecer (Común) · Monzón (Raro) · Ventisca (Épico) · Sol Tras la Lluvia (Legendario) · Diosa del Tifón (Mítico)
+**Skins:** Dragona de la Tormenta (Común) · Tormenta Roja (Común) · Jinete del Huracán (Raro) · Ventisca (Épico) · Emperatriz del Trueno (Legendario) · Tifón Primordial (Mítico)
 
-**Entrada:** Cae un rayo en el centro; de la nube de humo emerge Truena enroscándose.  
-**Victoria:** «¿Ves? Nunca toques el suelo.» / «Hoy: soleado. Para mí.» / «¡Ja! ¡Truenos y centellas!»  
-**Derrota:** Aplaude con los bigotes chisporroteando de rabia.
+**Entrada:** Un rayo cae en el centro del escenario; ella aterriza en el cráter con las alas abiertas.  
+**Victoria:** «¡El cielo es mío!» / «¿Oyes el trueno? Soy yo.» / «Demasiado lenta. Demasiado baja.»  
+**Derrota:** Plega las alas y gruñe al cielo.
 
-**Voz/SFX:** Truenos lejanos, chispazos y viento. · **Animación:** Movimiento continuo en onda sinusoidal por los segmentos (cada uno con desfase). Nunca está quieta. Los ataques son látigos: el cuerpo transmite la energía de la cabeza a la cola.
+**Voz/SFX:** Truenos lejanos, chispazos y viento. · **Animación:** Siempre a punto de despegar: talones levantados, alas medio abiertas. Las alas y la cola mandan el ritmo; la melena se agita como nube con chispas.
 
 ---
 
-### 13 · NÉBULO — *El Astrónomo de Medianoche*
+### 13 · NÉBULO — *El Astrólogo de la Torre*
 
-**Arquetipo:** Gravedad · **Peso:** medio (94) · **Elemento:** gravedad · **Paleta:** #2c2a72 #d9ccff #ffc04a #ffcf5a #7a2fae #c04aa8
+**Arquetipo:** Gravedad · **Peso:** medio (94) · **Elemento:** gravedad · **Paleta:** #1f2550 #c8b89a #ffd36a #6a4a3a #9ab8ff #ffffff
 
-> Búho sabio que cartografió todas las estrellas del cielo… y luego inventó unas cuantas. Su capa es un trozo de galaxia que tomó prestado y nunca devolvió.
+> Un búho erudito que leyó en las estrellas el fin del mundo y decidió reescribirlo. Desde su torre del observatorio manipula la gravedad con su tomo de mapas estelares. Nadie le ha visto parpadear jamás.
 
-**Personalidad:** Erudito, pausado y con un humor muy seco. Corrige la pronunciación de sus rivales.  
-**Silueta:** Esfera de plumas índigo con disco facial claro, dos penachos-oreja, monóculo dorado, capa de galaxia hasta el suelo y un telescopio bajo el ala.
+**Personalidad:** Sabio, distante y condescendiente. Calcula cada combate como una órbita.  
+**Silueta:** Búho alto y erguido con túnica de astrónomo azul noche bordada de constelaciones, gorguera de plumas, monóculo de latón, astrolabio flotando a la espalda y un tomo abierto.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -921,24 +929,24 @@ Andar 0.85 · Correr 1.45 · Dash 1.5 · Aire 1 (acel. 0.06) · Gravedad 0.09 ·
 | Lanz. arriba | **Ascensión Recta** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 7 | 90° | 65 | 72 | — |  |
 | Lanz. abajo | **Agujero Negro** — Lanzamiento al suelo para iniciar combos. | 16 | 1 | 18 | 35 | 6 | 75° | 70 | 40 | — |  |
 
-**Skins:** Medianoche (Común) · Búho Nival (Común) · Catedrático (Raro) · Erupción Solar (Épico) · Astrolabio de Oro (Legendario) · Arquitecto del Cosmos (Mítico)
+**Skins:** Astrólogo (Común) · Búho Nival (Común) · Gran Archivero (Raro) · Agujero Negro (Épico) · Oráculo de Oro (Legendario) · Señor del Cosmos (Mítico)
 
-**Entrada:** Una estrella fugaz cae, se abre como un pétalo de luz y Nébulo se ajusta el monóculo.  
-**Victoria:** «Elemental, mi querido rival.» / «Según mis cálculos… gané.» / «Las estrellas ya lo sabían.»  
-**Derrota:** Aplaude con dos toques secos de ala, ajustándose el monóculo.
+**Entrada:** Las estrellas se alinean; desciende flotando con el tomo abierto y las páginas pasando solas.  
+**Victoria:** «Tal como predijeron los astros.» / «La gravedad nunca falla.» / «Un error de cálculo… tuyo.»  
+**Derrota:** Cierra el tomo con un suspiro.
 
-**Voz/SFX:** Campanas de cristal, mecanismos de relojería y zumbidos cósmicos. · **Animación:** Movimientos económicos y precisos. La cabeza gira hasta 180° (¡búho!) en la mirada. La capa flota como si no hubiera gravedad. Las estrellas orbitan siempre.
+**Voz/SFX:** Campanas de cristal, mecanismos de relojería y zumbidos cósmicos. · **Animación:** Postura erguida y lenta; giros de cabeza de búho (hasta 180°). Los hechizos se trazan con dedos sobre el tomo; el astrolabio gira siempre y la túnica pesa.
 
 ---
 
-### 14 · ABISAL — *El Farol de las Profundidades*
+### 14 · ABISAL — *La Sirena del Abismo*
 
-**Arquetipo:** Escurridizo · **Peso:** pluma (70) · **Elemento:** bioluminiscencia · **Paleta:** #7fe9ff #b388ff #ff7ad9 #d2a8ff #fff2a0 #2b2f6e
+**Arquetipo:** Escurridizo · **Peso:** pluma (70) · **Elemento:** abismo · **Paleta:** #bfe8ff #3a2a6a #ff8fd8 #5ad6ff #101830 #ffffff
 
-> Una medusa fantasma que guía a los barcos perdidos… hacia el fondo. Es tan translúcida que a veces ni ella sabe si está ahí.
+> En las fosas donde no llega la luz canta una sirena que ahoga barcos con su voz. Abisal es mitad mujer, mitad medusa: un velo de tentáculos urticantes y un cuerpo translúcido que brilla como un farol en la oscuridad.
 
-**Personalidad:** Tímida, curiosa y un poco espeluznante sin querer. Ríe en burbujas.  
-**Silueta:** Campana translúcida flotante con un núcleo rosa brillando dentro, volantes ondulantes y tentáculos larguísimos con faroles.
+**Personalidad:** Melancólica, hipnótica y escurridiza. Nunca ataca de frente si puede envolver.  
+**Silueta:** Figura etérea que flota: campana de medusa translúcida como capucha-velo, cuerpo esbelto de piel azul pálido con órganos luminosos, y una cascada de tentáculos en lugar de piernas.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -977,24 +985,24 @@ Andar 0.95 · Correr 1.6 · Dash 1.65 · Aire 1.08 (acel. 0.08) · Gravedad 0.07
 | Lanz. arriba | **Burbuja** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 6.3 | 90° | 65 | 72 | — |  |
 | Lanz. abajo | **Fosa** — Lanzamiento al suelo para iniciar combos. | 16 | 1 | 18 | 35 | 5.4 | 75° | 70 | 40 | — |  |
 
-**Skins:** Farol (Común) · Medusa Ámbar (Común) · Velero Fantasma (Raro) · Carabela Tóxica (Épico) · Perla Dorada (Legendario) · Medusa Inmortal (Mítico)
+**Skins:** Sirena del Abismo (Común) · Ámbar (Común) · Dama Ahogada (Raro) · Medusa Fantasma (Épico) · Perla Negra (Legendario) · Madre de las Mareas (Mítico)
 
-**Entrada:** Sube flotando desde abajo de la pantalla con su farol encendido.  
-**Victoria:** «Blub… gané… creo.» / «Sigue la luz…» / «El fondo es muy acogedor.»  
-**Derrota:** Aplaude con dos tentáculos, que hacen un «plic» húmedo.
+**Entrada:** Una burbuja sube desde abajo, estalla y ella se despliega pulsando luz.  
+**Victoria:** «Sssh… duerme bajo el agua.» / «El abismo te recuerda.» / «Mi canción termina. Tú también.»  
+**Derrota:** Se apaga lentamente y se hunde.
 
-**Voz/SFX:** Burbujas, ecos submarinos y campanillas de vidrio. · **Animación:** Todo en ciclos de pulso: la campana se contrae (anticipación) y se expande (acción) en cada ataque. Los tentáculos con retraso largo y ondas. Nunca toca el suelo.
+**Voz/SFX:** Burbujas, ecos submarinos y campanillas de vidrio. · **Animación:** Siempre flotando con una pulsación de medusa (la campana se contrae y empuja). Los tentáculos ondulan con desfase; los ataques son latigazos y envolventes.
 
 ---
 
-### 15 · SCARABEO — *Guardián del Sol Naciente*
+### 15 · SCARABEO — *El Guardián del Sol Naciente*
 
-**Arquetipo:** Defensivo · **Peso:** pesado (115) · **Elemento:** sol · **Paleta:** #e6b422 #2fbf71 #1f8f8a #2346a8 #ffa31a #f3e7c8
+**Arquetipo:** Defensivo · **Peso:** pesado (115) · **Elemento:** sol · **Paleta:** #1f6b4a #d9a520 #1f8f8a #2346a8 #ffa31a #f3e7c8
 
-> Escarabajo sagrado que empuja el sol cada mañana por el cielo del desierto. Lleva tres mil años en el puesto sin un solo día libre y defiende el Templo del Sol con lanza y escudo.
+> Un guerrero escarabajo de cuatro brazos que empuja el sol cada mañana desde hace tres mil años. Custodia el Templo del Sol con lanza y escudo, y su caparazón refleja la luz con la que nació el mundo.
 
-**Personalidad:** Estoico, ceremonioso y paciente. Nunca ataca primero; siempre golpea último.  
-**Silueta:** Caparazón dorado iridiscente con cuerno, cuatro brazos (lanza, escudo y dos libres) y un disco solar flotando tras la cabeza.
+**Personalidad:** Estoico, ceremonioso y paciente. Nunca ataca primero; siempre golpea el último.  
+**Silueta:** Guerrero alto con caparazón iridiscente verde y oro, cuerno de escarabajo rinoceronte, cuatro brazos (lanza, escudo solar y dos libres), faldellín de lino y un disco solar flotando tras la cabeza.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -1033,24 +1041,24 @@ Andar 0.8 · Correr 1.4 · Dash 1.5 · Aire 0.88 (acel. 0.045) · Gravedad 0.12 
 | Lanz. arriba | **Amanecer** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 7.8 | 90° | 65 | 72 | — |  |
 | Lanz. abajo | **Sepultura** — Lanzamiento al suelo para iniciar combos. | 16 | 1 | 18 | 35 | 6.7 | 75° | 70 | 40 | — |  |
 
-**Skins:** Guardián (Común) · Jade (Común) · Faraón (Raro) · Guardián Lunar (Épico) · Tesoro de la Tumba (Legendario) · Avatar de Ra (Mítico)
+**Skins:** Guardián (Común) · Jade (Común) · Faraón (Raro) · Guardián Lunar (Épico) · Tesoro de la Tumba (Legendario) · Avatar del Sol (Mítico)
 
-**Entrada:** El sol sale detrás del escenario y su silueta aparece empujándolo.  
+**Entrada:** El sol sale tras el escenario y su silueta aparece empujándolo.  
 **Victoria:** «El sol sale para todos. Hoy, para mí.» / «Paciencia: tres mil años de práctica.» / «El templo sigue en pie.»  
-**Derrota:** Aplaude con los cuatro brazos, solemne.
+**Derrota:** Saluda con los cuatro brazos, solemne.
 
-**Voz/SFX:** Gongs, arena que corre y zumbido solar. · **Animación:** Movimientos rituales, simétricos y pesados. Los cuatro brazos nunca se mueven igual: los inferiores acompañan con retraso. El disco solar gira despacio siempre.
+**Voz/SFX:** Gongs, arena que corre y zumbido solar. · **Animación:** Movimientos rituales, simétricos y pesados. Los cuatro brazos nunca se mueven igual: los inferiores acompañan con retraso. El disco solar gira siempre.
 
 ---
 
-### 16 · GLASEADO — *Caballero de la Gelatina*
+### 16 · AZOGUE — *El Caballero de Mercurio*
 
-**Arquetipo:** Rebotes · **Peso:** medio (100) · **Elemento:** azúcar · **Paleta:** #ff3b5c #ff8fc8 #d9a05b #ff2a4a #f2c57a #5fd3ff
+**Arquetipo:** Rebotes · **Peso:** medio (100) · **Elemento:** mercurio · **Paleta:** #c8d0dc #3a3f4c #9ad0ff #6a1a2a #e8c070 #1a1c24
 
-> Un cubo de gelatina de fresa que juró defender la Pastelería Colosal. Su casco es un dónut glaseado y su lanza, un bastón de caramelo afilado. Tiembla de valentía.
+> Un alquimista que bebió mercurio para alcanzar la inmortalidad y la consiguió: su cuerpo es ahora metal líquido contenido en una armadura de caballero. Se deforma, se estira y rebota, y siempre vuelve a su forma.
 
-**Personalidad:** Valiente, cursi y caballeroso hasta el ridículo. Recita votos de caballería con la boca llena.  
-**Silueta:** Cubo translúcido rojo con trozos de fruta dentro, dónut rosa con virutas por casco, lanza de caramelo en espiral y escudo de galleta.
+**Personalidad:** Caballeroso, solemne y un poco vanidoso. Cree en el honor del duelo.  
+**Silueta:** Caballero de armadura gótica abierta por la que asoma un cuerpo de metal líquido espejado, yelmo con visera estrecha, capa corta y una lanza que se funde y reforma en su mano.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -1058,55 +1066,55 @@ Andar 0.8 · Correr 1.4 · Dash 1.5 · Aire 0.88 (acel. 0.045) · Gravedad 0.12 
 
 Andar 0.95 · Correr 1.6 · Dash 1.65 · Aire 1 (acel. 0.06) · Gravedad 0.115 · Caída 1.75/2.7 · Saltos 2 · Salto 3.4/1.5 · Jumpsquat 4f · Tracción 0.08
 
-**Pasiva — Cuerpo Elástico:** Rebota en suelos y paredes cuando sale despedido (tech automático suave) y recibe un 12 % menos de knockback. Al rebotar puede actuar 6 frames antes.
+**Pasiva — Cuerpo Líquido:** Rebota en suelos y paredes cuando sale despedido (tech automático suave) y recibe un 12 % menos de knockback. Al rebotar puede actuar 6 frames antes.
 
 | Ataque | Nombre | Inicio | Activo | Final | Total | Daño % | Ángulo | BKB | KBG | Lag ater. | Notas |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
-| Jab 1 | **Bamboleo** — Golpe de cuerpo gelatinoso. | 4 | 2 | 12 | 18 | 2.5 | 75° | 20 | 25 | — |  |
-| Jab 2 | **Contra-Bamboleo** — Rebote hacia el otro lado. | 4 | 2 | 13 | 19 | 2.5 | 75° | 20 | 25 | — |  |
-| Jab 3 | **Lanzada Dulce** — Estocada de caramelo. | 6 | 3 | 20 | 29 | 5 | 40° | 55 | 72 | — |  |
-| Tilt lateral | **Estocada de Caramelo** — Estocada larga con punta fuerte. | 9 | 3 | 20 | 32 | 10 | 38° | 35 | 88 | — |  |
-| Tilt arriba | **Fuente de Virutas** — El casco dispara virutas hacia arriba. | 6 | 6 | 16 | 28 | 7 | 90° | 35 | 90 | — |  |
-| Tilt abajo | **Charco Rosa** — Se aplasta y golpea con la base. | 6 | 3 | 16 | 25 | 6 | 70° | 40 | 55 | — |  |
+| Jab 1 | **Guantelete** — Golpe con el guantelete. | 4 | 2 | 12 | 18 | 2.5 | 75° | 20 | 25 | — |  |
+| Jab 2 | **Contragolpe** — Golpe con el otro puño. | 4 | 2 | 13 | 19 | 2.5 | 75° | 20 | 25 | — |  |
+| Jab 3 | **Estocada Corta** — Estocada de lanza que lanza. | 6 | 3 | 20 | 29 | 5 | 40° | 55 | 72 | — |  |
+| Tilt lateral | **Estocada Líquida** — El brazo se estira para una estocada larga. | 9 | 3 | 20 | 32 | 10 | 38° | 35 | 88 | — |  |
+| Tilt arriba | **Pica Alta** — Estocada vertical. | 6 | 6 | 16 | 28 | 7 | 90° | 35 | 90 | — |  |
+| Tilt abajo | **Charco de Mercurio** — Se funde y golpea desde el suelo. | 6 | 3 | 16 | 25 | 6 | 70° | 40 | 55 | — |  |
 | Ataque en carrera | **Justa** — Carga de caballero con la lanza. | 10 | 8 | 24 | 42 | 10 | 40° | 60 | 75 | — |  |
-| Smash lateral | **Lanzazo de Azúcar** — Gran estocada con el cuerpo estirado como muelle. | 16 | 4 | 32 | 52 | 17 | auto | 40 | 98 | — | charge |
-| Smash arriba | **Tarta Volcánica** — Salta como un muelle con la lanza arriba. | 12 | 6 | 30 | 48 | 15 | 88° | 35 | 98 | — | charge |
-| Smash abajo | **Temblor de Gelatina** — Se aplasta y la onda sale a ambos lados. | 11 | 4 | 30 | 45 | 13 | 30° | 40 | 90 | — | charge |
-| Aéreo neutro | **Rebote Total** — Se infla como un balón. | 5 | 8 | 18 | 31 | 8 | auto | 25 | 85 | 7 |  |
+| Smash lateral | **Lanzazo** — Gran estocada con el cuerpo estirado como un muelle. | 16 | 4 | 32 | 52 | 17 | auto | 40 | 98 | — | charge |
+| Smash arriba | **Surtidor** — Salta como un resorte con la lanza arriba. | 12 | 6 | 30 | 48 | 15 | 88° | 35 | 98 | — | charge |
+| Smash abajo | **Onda Metálica** — Se funde y estalla a ambos lados. | 11 | 4 | 30 | 45 | 13 | 30° | 40 | 90 | — | charge |
+| Aéreo neutro | **Esfera** — Se vuelve una bola de mercurio. | 5 | 8 | 18 | 31 | 8 | auto | 25 | 85 | 7 |  |
 | Aéreo delante | **Lanza Aérea** — Estocada en el aire. | 8 | 4 | 20 | 32 | 10 | 45° | 30 | 90 | 9 |  |
-| Aéreo atrás | **Galleta Trasera** — Escudo de galleta hacia atrás. | 8 | 3 | 20 | 31 | 11 | auto | 25 | 96 | 9 |  |
-| Aéreo arriba | **Donut Giratorio** — El casco-dónut gira como una sierra. | 6 | 8 | 18 | 32 | 8 | 85° | 30 | 92 | 7 | multihit |
-| Aéreo abajo | **Flan Caído** — Cae plano como un flan; rebota si acierta. | 12 | 8 | 24 | 44 | 11 | 270° | 20 | 75 | 12 | spike, bounce |
-| Especial neutro | **Lluvia de Virutas** — Dispara virutas de colores que rebotan. | 12 | 40 | 20 | 72 | 2 | 50° | 20 | 25 | — | projectile, multihit |
-| Especial lateral | **Carga del Pastel** — Rebota en horizontal como una pelota de goma; dirigible. | 12 | 30 | 26 | 68 | 11 | 45° | 55 | 70 | — | bounce |
-| Especial arriba | **Muelle de Gelatina** — Se comprime y sale disparado hacia arriba. | 8 | 10 | 26 | 44 | 9 | 85° | 50 | 60 | — | recovery |
-| Especial abajo | **Escudo de Galleta** — Planta la galleta como muro: bloquea proyectiles y hace rebotar. | 12 | 180 | 20 | 212 | 0 | 0° | 0 | 0 | — | wall |
-| SÚPER | **Banquete Real** — Aparece una tarta gigante; Glaseado salta desde lo alto con la lanza y la tarta explota en nata y virutas. | 8 | 30 | 60 | 98 | 37 | 70° | 90 | 85 | — | super, cinematic |
-| Agarre | **Atrapar en Gelatina** — Agarre estándar. | 7 | 2 | 30 | 39 | 0 | 0° | 0 | 0 | — | grab |
-| Golpe agarrado | **Ñam** — Golpe rápido al agarrado. | 1 | 1 | 6 | 8 | 1.3 | auto | 30 | 0 | — |  |
-| Lanz. delante | **Rebote** — Lanzamiento hacia delante. | 12 | 1 | 18 | 31 | 8 | 45° | 55 | 70 | — |  |
-| Lanz. atrás | **Revés Dulce** — Lanzamiento hacia atrás, el que más mata. | 14 | 1 | 20 | 35 | 10 | 135° | 60 | 78 | — |  |
-| Lanz. arriba | **Cereza del Pastel** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 7 | 90° | 65 | 72 | — |  |
-| Lanz. abajo | **Aplastado** — Lanzamiento al suelo para iniciar combos. | 16 | 1 | 18 | 35 | 6 | 75° | 70 | 40 | — |  |
+| Aéreo atrás | **Escudo Trasero** — Golpe de escudo hacia atrás. | 8 | 3 | 20 | 31 | 11 | auto | 25 | 96 | 9 |  |
+| Aéreo arriba | **Corona de Púas** — Púas de metal hacia arriba. | 6 | 8 | 18 | 32 | 8 | 85° | 30 | 92 | 7 | multihit |
+| Aéreo abajo | **Gota Pesada** — Cae como una gota de plomo; rebota si acierta. | 12 | 8 | 24 | 44 | 11 | 270° | 20 | 75 | 12 | spike, bounce |
+| Especial neutro | **Lluvia de Gotas** — Dispara gotas de mercurio que rebotan. | 12 | 40 | 20 | 72 | 2 | 50° | 20 | 25 | — | projectile, multihit |
+| Especial lateral | **Carga Rebotante** — Rebota en horizontal como una bola de metal; dirigible. | 12 | 30 | 26 | 68 | 11 | 45° | 55 | 70 | — | bounce |
+| Especial arriba | **Resorte** — Se comprime y sale disparado hacia arriba. | 8 | 10 | 26 | 44 | 9 | 85° | 50 | 60 | — | recovery |
+| Especial abajo | **Muro Espejo** — Planta un muro de metal que bloquea proyectiles y los devuelve. | 12 | 180 | 20 | 212 | 0 | 0° | 0 | 0 | — | wall |
+| SÚPER | **Transmutación** — Se derrite y envuelve al rival en una esfera de mercurio que se solidifica y estalla. | 8 | 30 | 60 | 98 | 37 | 70° | 90 | 85 | — | super, cinematic |
+| Agarre | **Envolver** — Atrapa con metal líquido. | 7 | 2 | 30 | 39 | 0 | 0° | 0 | 0 | — | grab |
+| Golpe agarrado | **Apretar** — Estruja al rival. | 1 | 1 | 6 | 8 | 1.3 | auto | 30 | 0 | — |  |
+| Lanz. delante | **Rebote** — Lo lanza rebotando. | 12 | 1 | 18 | 31 | 8 | 45° | 55 | 70 | — |  |
+| Lanz. atrás | **Revés** — Lanza hacia atrás. | 14 | 1 | 20 | 35 | 10 | 135° | 60 | 78 | — |  |
+| Lanz. arriba | **Géiser** — Lo lanza hacia arriba. | 12 | 1 | 22 | 35 | 7 | 90° | 65 | 72 | — |  |
+| Lanz. abajo | **Aplastado** — Se le cae encima como plomo. | 16 | 1 | 18 | 35 | 6 | 75° | 70 | 40 | — |  |
 
-**Skins:** Fresa (Común) · Lima-Limón (Común) · Paladín del Merengue (Raro) · Gominola de Cola (Épico) · Postre Real (Legendario) · Gran Pastel Arcoíris (Mítico)
+**Skins:** Caballero de Mercurio (Común) · Cobre (Común) · Paladín (Raro) · Oro Líquido (Épico) · Plata Lunar (Legendario) · Piedra Filosofal (Mítico)
 
-**Entrada:** Cae dentro de un molde de flan, se desmolda temblando y alza la lanza.  
-**Victoria:** «¡Por el honor de la Pastelería!» / «Dulce victoria, ¡ja!» / «Un caballero nunca se derrite.»  
-**Derrota:** Aplaude temblando de pies a casco.
+**Entrada:** Una gota de mercurio cae, se expande y toma forma de caballero que clava la lanza en el suelo.  
+**Victoria:** «El honor permanece. El metal también.» / «Inmortal. Invicto.» / «Un duelo digno… casi.»  
+**Derrota:** Se derrite hasta las rodillas y se recompone para hacer una reverencia.
 
-**Voz/SFX:** Bloops gelatinosos, crujir de galleta y cascabeles de azúcar. · **Animación:** Jiggle constante: todo movimiento rápido deja un temblor amortiguado de 10-15 frames (squash & stretch máximo del roster). Aterriza aplastándose al 60 % y recupera con overshoot.
+**Voz/SFX:** Metal líquido, armadura que tintinea y gotas pesadas. · **Animación:** El cuerpo líquido exagera el squash & stretch: aterriza aplastándose y recupera con overshoot; las estocadas estiran el brazo como un muelle. La capa y el penacho llevan muelles.
 
 ---
 
-### 17 · UMBRA — *Aullido de la Luna Nueva*
+### 17 · UMBRA — *El Aullido de la Luna Nueva*
 
-**Arquetipo:** Sigilo · **Peso:** medio (92) · **Elemento:** sombra · **Paleta:** #3a2f66 #5b4b94 #b35cff #e0a8ff #fff2b0 #4a3a78
+**Arquetipo:** Sigilo · **Peso:** medio (92) · **Elemento:** sombra · **Paleta:** #1e1a30 #3a2f66 #b35cff #e0a8ff #fff2b0 #4a3a78
 
-> Un lobo hecho de humo y sombra que solo existe entre el atardecer y el alba. Las amatistas de su lomo guardan la luz de la luna que robó.
+> Un hombre lobo que solo existe entre el atardecer y el alba, hecho de humo y sombra. Los cristales de amatista de su lomo guardan la luz de la luna que robó. Caza a los que cazan a los débiles.
 
-**Personalidad:** Silencioso, orgulloso y protector con los débiles. Solo habla para decir una frase al final.  
-**Silueta:** Lobo bípedo encorvado con melena de humo, cristales de amatista en hombros y lomo, cola de humo enorme y una luna creciente en la frente.
+**Personalidad:** Silencioso, orgulloso y protector. Solo habla para decir una frase al final.  
+**Silueta:** Licántropo encorvado y musculoso de pelaje negro azulado, melena de humo, cristales de amatista en hombros y espinazo, garras largas y una cola de humo enorme.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -1149,20 +1157,20 @@ Andar 1 · Correr 2 · Dash 2.1 · Aire 1.05 (acel. 0.07) · Gravedad 0.125 · C
 
 **Entrada:** Una sombra cruza el suelo, se levanta en humo y forma al lobo, que aúlla.  
 **Victoria:** «…» / «La noche es mía.» / «Duerme.»  
-**Derrota:** Agacha las orejas y da dos palmadas silenciosas.
+**Derrota:** Agacha las orejas y se disuelve en humo.
 
-**Voz/SFX:** Aullidos lejanos, cristal que vibra y humo que sisea. · **Animación:** Movimientos de cazador: pausas largas de acecho y explosiones de 1-2 frames. Postura baja y encorvada. Humo constante en cola y melena; los dashes dejan siluetas de humo.
+**Voz/SFX:** Aullidos lejanos, cristal que vibra y humo que sisea. · **Animación:** Movimientos de cazador: pausas largas de acecho y explosiones de 1-2 frames. Postura baja con piernas digitígradas. Humo constante en cola y melena.
 
 ---
 
-### 18 · TURBO — *El Inventor Imperturbable*
+### 18 · TORQUE — *El Ingeniero de Asedio*
 
-**Arquetipo:** Gadgets · **Peso:** pesado (110) · **Elemento:** mecánico · **Paleta:** #9a6a43 #ff8a1e #ffd83a #aab3c2 #e8343f #2f8fff
+**Arquetipo:** Gadgets · **Peso:** pesado (110) · **Elemento:** vapor · **Paleta:** #b8862e #3a3a44 #ff8a1e #6a4a2a #9aa3b2 #3fff8a
 
-> Capibara mecánica del taller del Dojo. Inventa cosas absurdas con latas y tornillos, y nada en el mundo le quita la calma. Su patito Remache nunca se separa de su cabeza.
+> Maestro ingeniero de una ciudad-fortaleza minera. Cuando la guerra llegó a sus túneles, Torque se encerró en un exotraje de latón y vapor de su invención y salió a demostrar que la ingeniería también gana guerras.
 
-**Personalidad:** Tranquilo, imperturbable y genial a su manera. Responde a todo con un «vale» y sigue trabajando.  
-**Silueta:** Bloque marrón con hocico cuadrado, mono naranja de trabajo, gafas en la frente, patito amarillo en la coronilla, mochila-jetpack de tres latas y llave inglesa gigante.
+**Personalidad:** Metódico, gruñón e imperturbable. Responde a todo con datos y con una llave de dos metros.  
+**Silueta:** Guerrero robusto dentro de un exotraje de latón con calderas a la espalda, brazo derecho mecánico con pistones, gafas de soldador sobre el casco, barba trenzada y una llave-martillo enorme.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -1170,55 +1178,55 @@ Andar 1 · Correr 2 · Dash 2.1 · Aire 1.05 (acel. 0.07) · Gravedad 0.125 · C
 
 Andar 0.8 · Correr 1.5 · Dash 1.55 · Aire 0.92 (acel. 0.05) · Gravedad 0.11 · Caída 1.75/2.7 · Saltos 2 · Salto 3/1.3 · Jumpsquat 5f · Tracción 0.12
 
-**Pasiva — Depósito de Combustible:** El jetpack tiene una barra de combustible (100). Mantener salto en el aire lo usa para volar (25/s). Se recarga en el suelo (20/s) y al golpear con la llave (+8).
+**Pasiva — Calderas:** Las calderas tienen presión (100). Mantener salto en el aire la usa para volar (25/s). Se recarga en el suelo (20/s) y al golpear con la llave (+8).
 
 | Ataque | Nombre | Inicio | Activo | Final | Total | Daño % | Ángulo | BKB | KBG | Lag ater. | Notas |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
-| Jab 1 | **Llavazo** — Golpe con la llave inglesa. | 5 | 2 | 13 | 20 | 3 | 75° | 25 | 28 | — |  |
-| Jab 2 | **Contra-Llave** — Revés con la llave. | 5 | 2 | 14 | 21 | 3 | 75° | 25 | 28 | — |  |
-| Jab 3 | **Ajuste Final** — Giro de llave que lanza. | 8 | 3 | 22 | 33 | 6.5 | 40° | 55 | 80 | — |  |
-| Tilt lateral | **Brazo Extensible** — Un brazo mecánico con muelle golpea lejos. | 10 | 4 | 22 | 36 | 10 | 38° | 40 | 86 | — |  |
-| Tilt arriba | **Patito Sorpresa** — Remache hace «cuac» y suelta una onda. | 7 | 5 | 18 | 30 | 8 | 90° | 35 | 90 | — |  |
-| Tilt abajo | **Tornillo Suelto** — Lanza un tornillo a ras de suelo. | 8 | 3 | 18 | 29 | 6 | 70° | 40 | 55 | — |  |
-| Ataque en carrera | **Turbo-Placaje** — Mini-impulso del jetpack. | 10 | 8 | 26 | 44 | 10 | 45° | 60 | 75 | — |  |
-| Smash lateral | **Martillo Neumático** — Un pistón enorme sale del mono. | 18 | 5 | 36 | 59 | 19 | 40° | 40 | 100 | — | charge |
-| Smash arriba | **Cohete de Lata** — Una lata sale disparada hacia arriba y explota. | 15 | 8 | 34 | 57 | 17 | 90° | 35 | 98 | — | charge |
-| Smash abajo | **Taladro** — Taladra el suelo: chispas a ambos lados. | 14 | 12 | 34 | 60 | 15 | 30° | 40 | 90 | — | charge, multihit |
+| Jab 1 | **Llavazo** — Golpe con la llave. | 5 | 2 | 13 | 20 | 3 | 75° | 25 | 28 | — |  |
+| Jab 2 | **Revés** — Revés con la llave. | 5 | 2 | 14 | 21 | 3 | 75° | 25 | 28 | — |  |
+| Jab 3 | **Pistón** — El brazo mecánico golpea con un pistón. | 8 | 3 | 22 | 33 | 6.5 | 40° | 55 | 80 | — |  |
+| Tilt lateral | **Brazo Extensible** — El brazo mecánico golpea lejos. | 10 | 4 | 22 | 36 | 10 | 38° | 40 | 86 | — |  |
+| Tilt arriba | **Válvula** — Chorro de vapor por encima. | 7 | 5 | 18 | 30 | 8 | 90° | 35 | 90 | — |  |
+| Tilt abajo | **Remache** — Dispara un remache a ras de suelo. | 8 | 3 | 18 | 29 | 6 | 70° | 40 | 55 | — |  |
+| Ataque en carrera | **Carga de Caldera** — Embestida con impulso de vapor. | 10 | 8 | 26 | 44 | 10 | 45° | 60 | 75 | — |  |
+| Smash lateral | **Martillo Neumático** — Un pistón enorme sale del brazo. | 18 | 5 | 36 | 59 | 19 | 40° | 40 | 100 | — | charge |
+| Smash arriba | **Cohete de Vapor** — Lanza una carga hacia arriba que explota. | 15 | 8 | 34 | 57 | 17 | 90° | 35 | 98 | — | charge |
+| Smash abajo | **Perforadora** — Taladra el suelo: chispas a ambos lados. | 14 | 12 | 34 | 60 | 15 | 30° | 40 | 90 | — | charge, multihit |
 | Aéreo neutro | **Engranaje** — Gira la llave alrededor. | 7 | 10 | 22 | 39 | 9 | auto | 25 | 86 | 10 |  |
 | Aéreo delante | **Llave Aérea** — Llavazo descendente frontal. | 10 | 4 | 24 | 38 | 12 | 45° | 30 | 92 | 12 |  |
-| Aéreo atrás | **Escape** — Llamarada del jetpack hacia atrás. | 9 | 6 | 22 | 37 | 12 | auto | 25 | 96 | 11 |  |
-| Aéreo arriba | **Hélice** — Saca una hélice del jetpack. | 7 | 10 | 20 | 37 | 9 | 85° | 30 | 92 | 9 | multihit |
-| Aéreo abajo | **Yunque de Bolsillo** — Suelta un yunque pequeño hacia abajo. | 14 | 6 | 28 | 48 | 13 | 270° | 20 | 82 | 18 | spike |
-| Especial neutro | **Lanzapatitos** — Dispara patitos de goma que rebotan y explotan. | 16 | 60 | 24 | 100 | 7 | 50° | 40 | 55 | — | projectile |
-| Especial lateral | **Robot Tostadora** — Suelta un robot que camina hacia el rival y explota. | 20 | 240 | 26 | 286 | 11 | 50° | 45 | 70 | — | minion |
-| Especial arriba | **Jetpack** — Vuelo dirigido que gasta combustible; con depósito lleno sube muchísimo. | 6 | 60 | 24 | 90 | 4 | 80° | 30 | 30 | — | recovery |
-| Especial abajo | **Torreta Plegable** — Despliega una torreta que dispara tornillos (máx. 1). | 24 | 300 | 24 | 348 | 1.5 | 40° | 10 | 10 | — | turret |
-| SÚPER | **Megatrón de Latas** — Turbo se monta en un robot gigante hecho de latas y chatarra y aplasta el escenario con un puñetazo-cohete. | 10 | 40 | 70 | 120 | 40 | 45° | 100 | 85 | — | super, cinematic |
-| Agarre | **Pinza Mecánica** — Agarre estándar. | 8 | 2 | 30 | 40 | 0 | 0° | 0 | 0 | — | grab |
-| Golpe agarrado | **Ajuste** — Golpe rápido al agarrado. | 1 | 1 | 6 | 8 | 1.5 | auto | 30 | 0 | — |  |
-| Lanz. delante | **Catapulta** — Lanzamiento hacia delante. | 12 | 1 | 18 | 31 | 9 | 45° | 55 | 70 | — |  |
-| Lanz. atrás | **Tuerca Inversa** — Lanzamiento hacia atrás, el que más mata. | 14 | 1 | 20 | 35 | 11.2 | 135° | 60 | 78 | — |  |
-| Lanz. arriba | **Despegue** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 7.8 | 90° | 65 | 72 | — |  |
-| Lanz. abajo | **Prensa** — Lanzamiento al suelo para iniciar combos. | 16 | 1 | 18 | 35 | 6.7 | 75° | 70 | 40 | — |  |
+| Aéreo atrás | **Escape** — Llamarada de las calderas hacia atrás. | 9 | 6 | 22 | 37 | 12 | auto | 25 | 96 | 11 |  |
+| Aéreo arriba | **Rotor** — Saca un rotor de las calderas. | 7 | 10 | 20 | 37 | 9 | 85° | 30 | 92 | 9 | multihit |
+| Aéreo abajo | **Yunque** — Suelta un yunque hacia abajo. | 14 | 6 | 28 | 48 | 13 | 270° | 20 | 82 | 18 | spike |
+| Especial neutro | **Mortero** — Dispara una granada de latón que rebota y explota. | 16 | 60 | 24 | 100 | 7 | 50° | 40 | 55 | — | projectile |
+| Especial lateral | **Autómata** — Suelta un autómata de latón que avanza y explota. | 20 | 240 | 26 | 286 | 11 | 50° | 45 | 70 | — | minion |
+| Especial arriba | **Vuelo de Vapor** — Vuelo dirigido que gasta presión. | 6 | 60 | 24 | 90 | 4 | 80° | 30 | 30 | — | recovery |
+| Especial abajo | **Torreta** — Despliega una torreta que dispara remaches (máx. 1). | 24 | 300 | 24 | 348 | 1.5 | 40° | 10 | 10 | — | turret |
+| SÚPER | **Coloso de Asedio** — Torque se monta en un gólem de asedio de latón y aplasta el escenario con un puñetazo-cohete. | 10 | 40 | 70 | 120 | 40 | 45° | 100 | 85 | — | super, cinematic |
+| Agarre | **Pinza Mecánica** — Agarre con la pinza. | 8 | 2 | 30 | 40 | 0 | 0° | 0 | 0 | — | grab |
+| Golpe agarrado | **Ajuste** — Aprieta la pinza. | 1 | 1 | 6 | 8 | 1.5 | auto | 30 | 0 | — |  |
+| Lanz. delante | **Catapulta** — Lanza hacia delante. | 12 | 1 | 18 | 31 | 9 | 45° | 55 | 70 | — |  |
+| Lanz. atrás | **Tuerca Inversa** — Gira y lanza atrás. | 14 | 1 | 20 | 35 | 11.2 | 135° | 60 | 78 | — |  |
+| Lanz. arriba | **Despegue** — Lo lanza con vapor hacia arriba. | 12 | 1 | 22 | 35 | 7.8 | 90° | 65 | 72 | — |  |
+| Lanz. abajo | **Prensa** — Lo aplasta con el pistón. | 16 | 1 | 18 | 35 | 6.7 | 75° | 70 | 40 | — |  |
 
-**Skins:** Mono de Taller (Común) · Turno de Noche (Común) · Ingeniera Espacial (Raro) · Vapor y Latón (Épico) · Patente de Oro (Legendario) · Capi-Mecha Omega (Mítico)
+**Skins:** Ingeniero de Asedio (Común) · Acero Pavonado (Común) · Minero Jefe (Raro) · Reactor Verde (Épico) · Patente de Oro (Legendario) · Titán de Vapor (Mítico)
 
-**Entrada:** Baja lentamente con el jetpack chisporroteando, aterriza y dice «vale».  
-**Victoria:** «Vale.» / «Funcionó. Más o menos.» / «Remache, apunta esto.»  
-**Derrota:** Aplaude despacio; el patito aplaude más fuerte.
+**Entrada:** Baja con las calderas rugiendo, aterriza haciendo saltar chispas y se ajusta las gafas.  
+**Victoria:** «Funciona. Como siempre.» / «Ingeniería, chaval.» / «Apunta esto: el latón gana.»  
+**Derrota:** Golpea el exotraje, que suelta un chorro de vapor, y gruñe.
 
-**Voz/SFX:** Llaves, resortes, «cuac» de goma y motores de lata. · **Animación:** Calma absoluta en reposo (casi inmóvil, parpadeo lento). Los gadgets se despliegan con resortes y overshoot exagerado. El patito tiene muelle y reacciona a todo con retraso.
+**Voz/SFX:** Vapor, pistones, engranajes y golpes de llave. · **Animación:** Pesado y mecánico: los pistones se comprimen al aterrizar, las calderas escupen vapor en cada golpe fuerte. Los gadgets se despliegan con resortes y overshoot.
 
 ---
 
-### 19 · RAÍZ — *Maestro del Bonsái Eterno*
+### 19 · RAÍZ — *El Maestro del Bonsái Eterno*
 
-**Arquetipo:** Contraataques · **Peso:** pesado (120) · **Elemento:** naturaleza · **Paleta:** #8fb46a #5b3f2a #ffa8c8 #f1e6d0 #c23b3b #8a6440
+**Arquetipo:** Contraataques · **Peso:** pesado (120) · **Elemento:** naturaleza · **Paleta:** #7a9a5a #5b3f2a #ffa8c8 #e9e0cc #a82e2e #8a6440
 
-> Tortuga maestra de quinientos años que dirige el Dojo del Bonsái. Sobre su caparazón crece un cerezo que florece cada vez que alguien aprende algo. Este año ha florecido poco.
+> Una tortuga maestra de quinientos años que dirige el Dojo del Bonsái en lo alto de la montaña. Sobre su caparazón crece un cerezo que florece cada vez que un alumno aprende de verdad. Su bastón ha roto más arrogancias que huesos.
 
-**Personalidad:** Sabio, paciente y con un humor de abuelo socarrón. Se duerme a mitad de frase… y despierta contraatacando.  
-**Silueta:** Caparazón enorme con un bonsái en flor encima, cuerpo encorvado con gi y fajín rojo, cejas blancas larguísimas y barba de raíces colgante; bastón nudoso.
+**Personalidad:** Sabio, paciente y socarrón. Parece dormido hasta que contraataca.  
+**Silueta:** Anciano tortuga encorvado de piel verde oliva arrugada, caparazón enorme con un cerezo en flor, cejas y barba blancas largas, gi gastado con fajín rojo y bastón nudoso.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -1259,22 +1267,22 @@ Andar 0.7 · Correr 1.3 · Dash 1.4 · Aire 0.85 (acel. 0.045) · Gravedad 0.1 �
 
 **Skins:** Primavera (Común) · Otoño (Común) · Ermitaño (Raro) · Pino Nevado (Épico) · Árbol del Oro (Legendario) · Isla Tortuga (Mítico)
 
-**Entrada:** Ya estaba allí, sentado meditando; abre un ojo y se levanta crujiendo.  
-**Victoria:** «La paciencia es la raíz de la victoria.» / «Ah… ¿ya ha terminado? Me he dormido.» / «Vuelve cuando florezcas.»  
-**Derrota:** Aplaude con calma y una sonrisa: hay algo que aprender.
+**Entrada:** Ya estaba allí, meditando; abre un ojo, se levanta crujiendo y gira el bastón.  
+**Victoria:** «La paciencia es la raíz de la victoria.» / «Vuelve cuando florezcas.» / «Hmm. Aceptable.»  
+**Derrota:** Se inclina con respeto: hay algo que aprender.
 
-**Voz/SFX:** Campanas de templo, madera hueca y viento entre hojas. · **Animación:** Lento y encorvado en todo salvo en el contraataque, que es instantáneo (1 frame de transición). La barba de raíces y el bonsái se mecen con muelle. Camina apoyándose en el bastón.
+**Voz/SFX:** Campanas de templo, madera hueca y viento entre hojas. · **Animación:** Lento y encorvado en todo salvo en el contraataque, que es instantáneo. La barba y el cerezo se mecen con muelle. Camina apoyándose en el bastón.
 
 ---
 
-### 20 · KOMETA — *La Estela Imparable*
+### 20 · KOMETA — *La Corredora Estelar*
 
-**Arquetipo:** Velocista · **Peso:** pluma (68) · **Elemento:** polvo estelar · **Paleta:** #d8c4ff #eef0fa #2fe0ff #ff3d9a #ff3b4e #fff07a
+**Arquetipo:** Velocista · **Peso:** pluma (68) · **Elemento:** estrellas · **Paleta:** #eef0fa #2a2f5a #5ad0ff #ff4f8b #ffe066 #9a8fff
 
-> Una coneja piloto que bajó de una lluvia de estrellas con unas botas cohete robadas. Nadie la ha visto llegar segunda… porque nadie la ha visto.
+> Exploradora de élite de una flota estelar que perdió su nave en el borde de una nebulosa. Kometa cruzó el vacío corriendo sobre la estela de un cometa y llegó a la arena más rápida que la luz de la que huía.
 
-**Personalidad:** Impaciente, chulita y encantadora. Nunca está quieta: rebota, mira el reloj y se ríe de todo.  
-**Silueta:** Cabeza enorme con dos orejas larguísimas que dejan estela, cuerpo pequeño y botas cohete gigantes.
+**Personalidad:** Hiperactiva, confiada y competitiva. No soporta estar quieta ni perder una carrera.  
+**Silueta:** Corredora atlética en traje de vuelo blanco con placas aerodinámicas, casco con largas antenas aletas tipo orejas, visor de estrella, botas propulsoras y una larga estela de luz.
 
 | Poder | Velocidad | Defensa | Alcance | Recuperación | Dificultad |
 |---|---|---|---|---|---|
@@ -1313,12 +1321,12 @@ Andar 1.25 · Correr 2.55 · Dash 2.6 · Aire 1.22 (acel. 0.09) · Gravedad 0.13
 | Lanz. arriba | **Despegue** — Lanzamiento vertical para malabares. | 12 | 1 | 22 | 35 | 6.3 | 90° | 65 | 72 | — |  |
 | Lanz. abajo | **Bache** — Lanzamiento al suelo para iniciar combos. | 16 | 1 | 18 | 35 | 5.4 | 75° | 70 | 40 | — |  |
 
-**Skins:** Piloto Estelar (Común) · Menta Fresca (Común) · Rally Retro (Raro) · Aurora (Épico) · Trofeo Dorado (Legendario) · Singularidad (Mítico)
+**Skins:** Corredora Estelar (Común) · Eclipse (Común) · Piloto de Carreras (Raro) · Supernova (Épico) · Estrella de Oro (Legendario) · Velocidad de la Luz (Mítico)
 
-**Entrada:** Cae del cielo como un meteorito, derrapa y se sopla el polvo de las botas.  
-**Victoria:** «¿Ya? ¡Si ni había calentado!» / «Récord de vuelta. Otra vez.» / «¡Pídeme un autógrafo… si me alcanzas!»  
-**Derrota:** Aplaude con desgana mirando su reloj.
+**Entrada:** Una estrella fugaz cruza el cielo y frena en seco dejando un surco de luz: es ella.  
+**Victoria:** «¡Demasiado lenta!» / «Otra vuelta al sistema solar y vuelvo.» / «¡Récord!»  
+**Derrota:** Golpea el suelo con el puño y se quita el casco, frustrada.
 
-**Voz/SFX:** Silbidos de cohete, campanitas estelares y derrapes. · **Animación:** Todo es rebote y anticipación mínima: arranca en 2-3 frames, frena derrapando con chispas, las orejas siempre van con retraso (follow-through exagerado). Corre inclinada al 30° con los brazos hacia atrás estilo ninja.
+**Voz/SFX:** Silbidos de cohete, campanitas estelares y derrapes. · **Animación:** Nunca quieta: rebota en el sitio, estira, mira al horizonte. Patadas de capoeira y aceleraciones con estela de post-imágenes. Las aletas del casco llevan muelle.
 
 <!-- ROSTER:END -->

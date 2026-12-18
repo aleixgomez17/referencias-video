@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ROSTER } from '../src/characters/index.ts';
 import type { MoveId } from '../src/characters/types.ts';
-import { Vox } from '../src/voxel/builder.ts';
-import { meshVox } from '../src/voxel/mesher.ts';
 
 const MOVES: MoveId[] = ['jab1', 'jab2', 'jab3', 'ftilt', 'utilt', 'dtilt', 'dash', 'fsmash', 'usmash', 'dsmash', 'nair', 'fair', 'bair', 'uair', 'dair',
   'nspec', 'sspec', 'uspec', 'dspec', 'super', 'grab', 'pummel', 'fthrow', 'bthrow', 'uthrow', 'dthrow'];
@@ -46,28 +44,10 @@ describe('roster', () => {
         expect(c.moves.fsmash.startup).toBeGreaterThan(c.moves.jab1.startup);
       });
 
-      it('has a consistent rig (parents first, sockets, fx and loops resolve)', () => {
-        const names = new Set<string>();
-        for (const p of c.model.parts) {
-          expect(names.has(p.name), `duplicate part ${p.name}`).toBe(false);
-          if (p.parent) expect(names.has(p.parent), `${p.name} → ${p.parent}`).toBe(true);
-          names.add(p.name);
-        }
-        for (const req of ['pelvis', 'torso', 'head']) expect(names.has(req), req).toBe(true);
-        // every character has readable eyes (Marejada is one-eyed on purpose: pirate eyepatch)
-        expect(c.model.parts.filter((p) => p.tags?.includes('eye')).length).toBeGreaterThanOrEqual(1);
-        for (const [s, def] of Object.entries(c.model.sockets)) expect(names.has(def.part), `socket ${s}`).toBe(true);
-        for (const f of c.fx) expect(c.model.sockets[f.socket], `fx socket ${f.socket}`).toBeDefined();
-        for (const l of c.idle.loops ?? []) expect(names.has(l.part), `loop ${l.part}`).toBe(true);
-      });
-
-      it('builds a voxel model of reasonable size', () => {
-        let total = 0;
-        for (const p of c.model.parts) { const v = new Vox(); p.build(v); total += v.size; }
-        expect(total).toBeGreaterThan(2500);
-        expect(total).toBeLessThan(60000);
-        const head = new Vox(); c.model.parts.find((p) => p.name === 'head')!.build(head);
-        expect(meshVox(head).opaque.quads + meshVox(head).translucent.quads).toBeGreaterThan(50);
+      it('has a physical body', () => {
+        expect(c.body.height).toBeGreaterThan(1.5);
+        expect(c.body.height).toBeLessThan(2.8);
+        expect(c.body.width).toBeGreaterThan(0.5);
       });
 
       it('has the 6-skin rarity ladder and complete presentation data', () => {
@@ -79,7 +59,7 @@ describe('roster', () => {
       });
 
       it('uses only original names', () => {
-        const text = JSON.stringify(c, (_k, v) => (typeof v === 'function' ? undefined : v));
+        const text = JSON.stringify(c);
         expect(text).not.toMatch(BANNED);
       });
     });

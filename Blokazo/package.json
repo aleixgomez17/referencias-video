@@ -1,5 +1,5 @@
 {
-  "name": "blokazo",
+  "name": "brinkfall",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -11,7 +11,6 @@
     "typecheck": "tsc -p shared && tsc -p client --noEmit && tsc -p server --noEmit",
     "test": "vitest run",
     "shots": "node tools/shots.mjs",
-    "portraits": "node tools/portraits.mjs",
     "docs": "vite-node tools/gen-docs.ts"
   },
   "devDependencies": {

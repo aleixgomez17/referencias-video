@@ -1,21 +1,22 @@
-# BLOKAZO! — Plan de producción
+# BRINKFALL — Plan de producción
 
-Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con: typecheck + tests verdes + capturas y vídeo de Playwright revisados críticamente + consola limpia + commit.
+Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con: typecheck + tests verdes + capturas y vídeo de Playwright revisados críticamente + consola limpia + commit + actualización de este archivo.
 
-**Fase actual: F0 terminada, esperando aprobación del usuario antes de empezar F1.**
+**Modo de ejecución:** el usuario pidió ejecutar F1–F12 seguidas, sin paradas de aprobación, y escribirle solo al terminar el juego completo (resumen, cómo ejecutarlo, cómo desplegar el online, capturas y vídeo).
 
-## F0 — Biblias + galería 3D ✅ (esperando aprobación)
+**Fase actual: F1 (siguiente paso: bucle fijo + snapshot en `shared/src/sim/`).**
+
+## F0 — Biblias + galería 3D ✅ (rehecha con arte heroico)
 - [x] Monorepo npm workspaces: `shared/` (datos + sim), `client/` (Vite + TS + Three.js), `server/` (stub).
-- [x] Nombre: 5 candidatos, elegido **BLOKAZO!** (GDD §1).
-- [x] `docs/GDD.md` — mecánicas, fórmulas, escenarios, modos, economía; plantel con frame data **generado** desde los datos (`npm run docs`).
-- [x] `docs/ART_BIBLE.md`, `docs/ANIMATION_BIBLE.md`, `docs/PLAN.md`, `CLAUDE.md`.
-- [x] Motor vóxel: constructor SDF con pinceles de color, materiales empaquetados, greedy mesher con AO, material con rugosidad/metal/emisivo por vértice y rim de color.
-- [x] Rig articulado por partes + springs + `IdleAnimator` procedural (respiración, bob, overlap, parpadeo, loops, 17 gestos).
-- [x] Partículas (2 pools, atlas procedural, 19 perfiles) emitidas desde sockets.
-- [x] Post-proceso (bloom selectivo, ACES, viñeta, CA, SMAA) con niveles de calidad.
-- [x] Los **20 personajes** completos en datos: bio, stats, ratings, pasiva, 26 movimientos con frame data, modelo, idle, FX, 6 skins, voz, frases, notas de animación.
-- [x] Galería: vitrina giratoria por personaje (arrastrar, rueda, flechas, gestos), vista «Los 20» en gradas, paneles de ficha, skins de recolor en vivo, retratos pre-renderizados.
-- [x] Tests Vitest (vóxel, mesher, validación del plantel). Herramientas: `npm run shots` (capturas + vídeo), `npm run portraits`, `npm run docs`.
+- [x] Nombre: 5 candidatos épicos, elegido **BRINKFALL** — «AL BORDE DEL ABISMO» (GDD §1). Logo SVG de metal forjado (`client/src/ui/logo.ts`).
+- [x] Estilo vóxel **descartado** por el usuario; todo el motor vóxel eliminado.
+- [x] Pipeline de modelado por código: SDF + CSG suave → *surface nets* + Newton → decimación QEM → pesos de piel → `SkinnedMesh` (32 huesos + cadenas extra) + props rígidos; *workers* + caché IndexedDB.
+- [x] Material físico con 14 zonas y 17 patrones procedurales (desgaste, SSS, emisivo, relieve), ojos con iris/pupila/párpados, expresiones.
+- [x] Iluminación key/fill/rim ×2 + PMREM + VSM; post N8AO + bloom selectivo + ACES + grade + SMAA; contorno opcional.
+- [x] Los **20 personajes** esculpidos (`client/src/art/characters/*.ts`), 5 reconceptualizados (Sepia, Cadencia, Baluarte, Azogue, Torque).
+- [x] Galería premium: vitrina por personaje, vista en fila, paneles de metal, skins por rareza, expresiones, paleta; parámetros de URL para capturas.
+- [x] Docs: GDD (plantel regenerado), ART_BIBLE y ANIMATION_BIBLE nuevas, README con GLB/Mixamo.
+- Deuda conocida de arte (se pule en F8): túnica de Nébulo algo rígida, alas de Lumina, caras de los pesados genéricas.
 
 ## F1 — Núcleo de la simulación y entrada
 - [ ] Bucle fijo 60 Hz con acumulador + interpolación de render; PRNG con semilla; *snapshot/restore* del estado (base del rollback).
@@ -23,11 +24,11 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 - [ ] Máquina de estados del luchador (idle, walk, run, dash, turn, jumpsquat, air, land, crouch, ledge, shield, dodge, hitstun, tumble, helpless…).
 - [ ] Entrada unificada: 2 teclados, 4 mandos (Gamepad API), táctil; remapeo y guardado.
 - [ ] Escenario de pruebas plano + cámara dinámica que encuadra a todos.
-- [ ] Logo 3D vóxel animado en pantalla de título.
+- [ ] Pantalla de título con el logo BRINKFALL animado.
 - [ ] Tests: determinismo (misma entrada → mismo hash de estado tras 10 000 ticks), física de salto, buffer/coyote.
 
 ## F2 — Animación de locomoción
-- [ ] Animador de combate por capas (base + aditiva + springs) con *blending* entre estados (6–10 f).
+- [ ] Clips esqueléticos bezier (anticipación, smears, overshoot, follow-through) + animador por capas (base + aditiva + springs + IK de pies + look-at) con *blending* sin saltos.
 - [ ] Walk/run/dash/turn/salto/caída/aterrizaje/agacharse/borde/escudo/esquivas para los 20, con estilo propio (`animNotes`).
 - [ ] Squash & stretch de aterrizaje y salto; IK de pies en el suelo.
 - [ ] Polvo y huellas.
@@ -49,7 +50,7 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 - [ ] Súper con cinemática por personaje.
 
 ## F6 — Escenarios
-- [ ] 10 escenarios con 3 planos de parallax, eventos activables y versión Torneo.
+- [ ] 10 escenarios esculpidos con 4–6 capas de parallax, niebla, partículas, reflejos, eventos activables y versión Torneo.
 - [ ] Objetos (10) con frecuencia configurable.
 
 ## F7 — IA

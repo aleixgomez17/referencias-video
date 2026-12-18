@@ -1,33 +1,34 @@
-# BLOKAZO! — guía para sesiones de Claude
+# BRINKFALL — guía para sesiones de Claude
 
-Juego de lucha de plataformas 2.5D (estilo *platform fighter*) con figuras chibi de vóxeles. Todo original: no usar personajes, nombres, logos, sonidos ni música de Nintendo ni de otras franquicias. Economía **solo skins, sin dinero real**.
+Juego de lucha de plataformas 2.5D (*platform fighter*) con **héroes estilizados premium** (nada de vóxeles,
+cubitos ni píxeles). Todo original: no usar personajes, nombres, logos, sonidos ni música de Nintendo ni de
+otras franquicias. Economía **solo skins, sin dinero real**. El código vive en `Blokazo/` (nombre histórico de la carpeta).
 
-**Si la sesión se corta:** lee este archivo y `docs/PLAN.md` (dice la fase actual y qué falta) y continúa. La fase F0 termina con una parada obligatoria para que el usuario apruebe antes de F1.
+**Si la sesión se corta:** lee este archivo y `docs/PLAN.md` (fase actual y siguiente paso) y continúa.
+El usuario pidió ejecutar F1–F12 seguidas **sin paradas**; solo se le escribe al terminar el juego completo.
 
 ## Estructura
 ```
-Blokazo/                    (el repo contiene otros proyectos; el juego vive solo aquí)
-  shared/src/               lógica pura, sin DOM ni Three.js → usable por cliente, servidor y tests
-    math/noise.ts           hash/ruido/PRNG deterministas (mulberry32) — nunca Math.random en la sim
-    voxel/material.ts       material empaquetado: 24 bits sRGB + 3 bits Kind + bit PRESENT
-    voxel/paint.ts          pinceles de color P.* (tones, speckle, veins, stripes, scales, seam, rings…)
-    voxel/builder.ts        Vox: volumen disperso + primitivas SDF (box, ell, sph, rbox, tube, cyl, cone, torus), sym, stamp
-    voxel/mesher.ts         greedy mesher con AO por vértice → buffers opacos y translúcidos
-    characters/types.ts     CharacterDef y tipos (stats, MoveId, MoveDesign, ModelDef, IdleDef, FxDef, SkinDef)
-    characters/kit.ts       utilidades de modelado (eye/eyes, mouth, blush, mv, grabKit…)
-    characters/<id>.ts      UN archivo por personaje (datos + modelo procedural)
-    characters/index.ts     ROSTER ordenado por num; el motor nunca importa un personaje directamente
+Blokazo/
+  shared/src/               lógica pura (sin DOM ni Three.js): datos de personajes y simulación determinista
+    math/noise.ts           hash/ruido/PRNG (mulberry32) — nunca Math.random en la sim
+    characters/types.ts     CharacterDef (stats, MoveId, MoveDesign, SkinDef…)
+    characters/<id>.ts      datos de cada personaje (stats, frame data, skins, frases)
+    characters/index.ts     ROSTER ordenado
   client/src/
-    render/voxelMaterial.ts MeshStandardMaterial extendido (rough/metal/emisivo por vértice, rim, flash)
-    render/rig.ts           bakeCharacter (cache de geometrías), CharacterRig (partes, sockets, springs, recolor)
-    render/particles.ts     Particles (2 pools Points, atlas procedural) + FxEmitter
-    render/post.ts          composer: bloom → HSL → B/C → ACES → viñeta → CA | SMAA
-    anim/easing.ts          curvas + damp
-    anim/idle.ts            IdleAnimator + biblioteca de gestos
-    gallery/                galería F0 (stage.ts escena/peanas, Gallery.ts lógica+UI, gallery.css)
-    assets/portraits/       retratos pre-renderizados (npm run portraits)
-  server/                   stub (F10)
-  tools/                    shots.mjs (capturas/vídeo), portraits.mjs, gen-docs.ts
+    sdf/sculpt.ts           grabador de primitivas SDF por hueso/zona, piezas (skinned/rígidas)
+    sdf/mesh.ts             surface nets + Newton + normales; sdf/decimate.ts QEM + zonePairs
+    art/skeleton.ts         Skel (32 huesos + cadenas), art/anatomy.ts cuerpos y caras paramétricos
+    art/characters/<id>.ts  ESCULTURA de cada personaje (ArtDef: prop, zones, rig, sculpt, eyes, springs, style)
+    art/bake.ts|bake.worker.ts|cache.ts  horneado en workers + IndexedDB
+    art/material.ts         MeshPhysicalMaterial con 14 zonas y patrones procedurales; contorno
+    art/fighter.ts          FighterModel (SkinnedMesh, props, ojos, expresiones, skins), loadFighter
+    anim/pose.ts            Pose, stancePose por guardia, breathe
+    render/lighting.ts      entorno PMREM, luces, sombras VSM; render/post.ts N8AO+bloom+ACES+grade+SMAA
+    ui/logo.ts, style.css   logo y estilo de UI (paneles de metal)
+    gallery/                galería F0
+  server/                   servidor de salas (F10)
+  tools/                    shots.mjs (capturas/vídeo), snap.mjs (captura de URLs), gen-docs.ts
   docs/                     GDD, ART_BIBLE, ANIMATION_BIBLE, PLAN
 ```
 
@@ -35,24 +36,24 @@ Blokazo/                    (el repo contiene otros proyectos; el juego vive sol
 | Comando | Qué hace |
 |---|---|
 | `npm install` | instala los workspaces |
-| `npm run dev` | Vite en http://localhost:5173 (galería) |
+| `npm run dev` | Vite en http://localhost:5173 |
 | `npm run typecheck` | `tsc` de shared, client y server |
-| `npm test` | Vitest (`shared/test`, `client/test`, `server/test`) |
+| `npm test` | Vitest |
 | `npm run build` | build de producción del cliente |
-| `npm run docs` | regenera el plantel del GDD desde los datos de personajes |
-| `npm run portraits` | (con dev en marcha) re-hornea `client/src/assets/portraits/*.png` |
-| `npm run shots -- artifacts/x --grid [--video] [--chars=a,b]` | (con dev en marcha) capturas/vídeo con Playwright |
+| `npm run docs` | regenera el plantel del GDD desde los datos |
+| `npm run shots -- artifacts/x --grid [--video] [--chars=a,b]` | capturas/vídeo de la galería (con dev en marcha) |
+| `node tools/snap.mjs out.png "?c=volkan&still&cam=bust"` | captura de una URL |
 
-Parámetros de URL de la galería: `?c=<id>` personaje, `view=todos`, `still&a=<rad>` (pose fija sin gestos, para capturas), `nopost`, `nofx`, `zoom=<f>`, `bake` (retratos en vivo).
+Galería: `?c=<id>`, `view=grid&chars=a,b` (fila), `still`, `a=<yaw>`, `cam=full|bust|face|faceside`, `pose=bind`, `skin=n`, `mood=ira|dolor|victoria`, `outline=0`, `nopost`, `ui=0`, `dpr=`.
+Tiempo de horneado en Node: `cd client && npx vite-node <script>` importando `bakeArt(ART[id])`.
 
 ## Reglas
-- **Datos → motor.** Stats, frame data, modelos, idles, FX y skins viven en `shared/src/characters/<id>.ts`. Para añadir/cambiar un personaje no se toca el motor. Tras cambiar datos: `npm run docs` y, si cambia el modelo, `npm run portraits`.
-- **Simulación determinista** a 60 Hz en `shared/` (desde F1): sin `Math.random`, sin `Date.now`, sin depender del framerate. El render interpola.
-- **Unidades**: modelos en vóxeles; `VOXEL = 0.05` u por vóxel en el render. `PartDef.at` está en vóxeles relativo al padre.
-- **Modelado**: usa primitivas SDF + pinceles; respeta la biblia de arte (cabeza 35–45 %, emisivo HOT ≤ 5 %, sin negro/blanco puros, ojos legibles). Tamaños de ojo enteros o con `Math.ceil` (fraccionarios duplicaban vóxeles).
+- **Datos → motor.** Juego: `shared/src/characters/<id>.ts`. Arte: `client/src/art/characters/<id>.ts`. El motor no importa personajes concretos.
+- **Esculpido**: las operaciones `sub`/`int` afectan a todo lo acumulado antes **en la misma pieza** → úsalas al final o en piezas rígidas propias. Membranas finas ≥ 2 celdas de grosor. Cabeza 1/5–1/6.
+- **Simulación determinista** a 60 Hz en `shared/`: sin `Math.random`, sin `Date.now`, sin depender del framerate. El render interpola.
 - **Animación**: nada lineal ni en seco; springs para partes secundarias; ver `docs/ANIMATION_BIBLE.md`.
-- **Calidad**: al cerrar cada fase — typecheck, tests, capturas + vídeo con Playwright, revisión crítica como director de arte, consola sin errores, commit.
-- **Consola**: Chromium headless con SwiftShader escribe `GPU stall due to ReadPixels` para *cualquier* página WebGL (comprobado con un canvas vacío). Es ruido del entorno y `tools/shots.mjs` lo filtra; cualquier otro aviso/error es un bug.
-- **Playwright** está instalado globalmente: cárgalo con `createRequire` en ESM. Lanzar Chromium con `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`. La galería va a ~20 FPS en SwiftShader (normal).
-- **Git**: rama de trabajo `claude/determined-euler-tgjvj0`; commit al final de cada fase; no crear PR salvo petición. `artifacts/` está en `.gitignore`.
+- **Calidad**: al cerrar cada fase — typecheck, tests, capturas + vídeo con Playwright, revisión crítica como director de arte, consola sin errores, commit, PLAN.md al día.
+- **Consola**: SwiftShader escribe `GPU stall due to ReadPixels` para cualquier página WebGL: es ruido del entorno (se filtra). Cualquier otro aviso/error es un bug.
+- **Playwright** global: en ESM con `createRequire`, en `.cjs` con `NODE_PATH=$(npm root -g)`. Chromium con `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`. No lanzar más de 2 navegadores a la vez. La herramienta Read cachea imágenes por ruta: usar nombres nuevos en cada captura.
+- **Git**: rama `claude/determined-euler-tgjvj0`; commit al final de cada fase; no crear PR salvo petición. `artifacts/` está en `.gitignore`.
 - Idioma del juego y de los docs: español (inglés como segundo idioma en F8).
