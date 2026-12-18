@@ -4,9 +4,9 @@ import { approach, clamp, dcos, dsin } from './dmath.ts';
 import { airDrift, B_ATK, B_GRAB, B_JUMP, B_SPEC, breakShield, isAir, MV, type Ctx } from './fighter.ts';
 import { BTN, has, stickX, stickY } from './input.ts';
 import { phys } from './phys.ts';
+import { TUNE } from './tuning.ts';
 import { S, type Fighter, type Match, type Projectile } from './types.ts';
 
-export const LAUNCH = 0.0038; // u/frame per point of knockback
 export const MOVES_SMASH = new Set([MV.fsmash, MV.usmash, MV.dsmash]);
 export const MOVES_AIR = new Set([MV.nair, MV.fair, MV.bair, MV.uair, MV.dair]);
 const THROWS = [MV.fthrow, MV.bthrow, MV.uthrow, MV.dthrow];
@@ -199,7 +199,7 @@ export function applyHit(m: Match, ctx: Ctx, a: Fighter | null, v: Fighter, h: H
     const perp = lx * sy - ly * sx; // cross product: + rotates CCW
     ang += clamp(perp, -1, 1) * 18;
   }
-  const sp = kb * LAUNCH;
+  const sp = kb * TUNE.launch;
   v.kx = dcos(ang) * sp; v.ky = dsin(ang) * sp;
   v.vx = 0; v.vy = 0;
   if (v.ky > 0 && !isAir(v)) { v.gnd = -1; v.y += 0.02; }
@@ -271,7 +271,8 @@ export function resolveHits(m: Match, ctx: Ctx) {
   }
   // clank: two attackers hitting each other on the same frame with similar damage → both rebound
   for (const pa of pend) {
-    const pb = pend.find((q) => q.a === pa.v && q.v === pa.a && !q.grab && !pa.grab);
+    if (pa.a.st !== S.ATTACK || pa.a.move < 0) continue;
+    const pb = pend.find((q) => q.a === pa.v && q.v === pa.a && !q.grab && !pa.grab && q.a.st === S.ATTACK && q.a.move >= 0);
     if (pb && !isAir(pa.a) && !isAir(pb.a)) {
       const da = moveDef(pa.a, pa.a.move).dmg, db = moveDef(pb.a, pb.a.move).dmg;
       if (Math.abs(da - db) < 9) {

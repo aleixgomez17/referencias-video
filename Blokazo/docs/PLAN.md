@@ -4,7 +4,7 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 
 **Modo de ejecución:** el usuario pidió ejecutar F1–F12 seguidas, sin paradas de aprobación, y escribirle solo al terminar el juego completo (resumen, cómo ejecutarlo, cómo desplegar el online, capturas y vídeo).
 
-**Fase actual: F3 (siguiente paso: visualizador de hitboxes en entrenamiento + tests de frame data en `shared/test/`).**
+**Fase actual: F4 (siguiente paso: `client/src/fx/` — partículas GPU, chispas de golpe por elemento, flashes, shake/hitstop, y audio procedural en `client/src/audio/`).**
 
 ## F0 — Biblias + galería 3D ✅ (rehecha con arte heroico)
 - [x] Monorepo npm workspaces: `shared/` (datos + sim), `client/` (Vite + TS + Three.js), `server/` (stub).
@@ -38,12 +38,12 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 - [x] Tests `client/test/anim.test.ts` (IK, aims, hoja, 20 × 26 clips sin NaN, golpe en el primer frame activo).
 - Polvo/huellas y *smears* del arma pasan a F4 (FX).
 
-## F3 — Combate base
-- [ ] Hitboxes/hurtboxes por frame, datos en `shared/`; visualizador en entrenamiento.
-- [ ] Daño %, fórmula de KB, hitstun, DI/SDI, hitlag con vibración, staling, clank.
-- [ ] Escudo, parry, esquivas, agarres + 4 lanzamientos, tech, bordes.
-- [ ] KO por blast zones, stocks/tiempo, respawn con plataforma.
-- [ ] Tests de frame data (startup/active/endlag coinciden con el GDD).
+## F3 — Combate base ✅
+- [x] Hitboxes/hurtboxes por frame en `shared/src/sim/combat.ts`; visualizador de entrenamiento `client/src/game/DebugView.ts` (F2 o `?hitbox`): hitboxes, agarres, hurtboxes (azul si intangible), proyectiles, bordes.
+- [x] Daño %, fórmula de KB (GDD §4.2), hitstun, DI ±18°, SDI, hitlag con vibración, staling (9 últimos), clank (arreglado un fallo cuando dos clanks se resolvían en el mismo frame).
+- [x] Escudo, parry, esquivas, agarres + 4 lanzamientos, tech, bordes; KO por blast zones, stocks/tiempo, respawn.
+- [x] **Calibración de KO** (`shared/src/sim/tuning.ts`): lanzamiento 0,003 u/f por punto de KB, decaimiento 0,013, gravedad ×0,35 durante el lanzamiento. Smash lateral sin cargar en el centro: medio vs medio ≈ 125 %, Volkan vs pluma ≈ 65 %, vs superpesado ≈ 90 %.
+- [x] Tests `shared/test/combat.test.ts`: frame data de los 20 × (8 terrestres + 5 aéreos + especiales sin comportamiento especial) — el primer frame activo es `startup`, dura `active` y el total es `startup+active+endlag`; KB por peso; staling; escudo/rotura/dizzy; parry; agarre+lanzamiento; clank; tech; DI.
 
 ## F4 — Game feel
 - [ ] Chispas por elemento, smears/estelas, shake direccional, flash, CA en impactos, freeze de KO, ralentización final.

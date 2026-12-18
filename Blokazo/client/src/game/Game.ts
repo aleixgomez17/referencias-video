@@ -10,6 +10,7 @@ import { InputManager, type Device } from '../input/InputManager.ts';
 import { CameraRig } from './CameraRig.ts';
 import { FighterView } from './FighterView.ts';
 import { StageView } from './StageView.ts';
+import { DebugView } from './DebugView.ts';
 
 export interface GameOptions { players: (PlayerSetup & { device?: Device })[]; rules?: Partial<Rules>; seed?: number; quality?: Quality }
 
@@ -24,6 +25,7 @@ export class Game {
   readonly input: InputManager;
   post: Post | null;
   stageView: StageView;
+  readonly debug = new DebugView();
   private acc = 0;
   private last = 0;
   private raf = 0;
@@ -49,6 +51,9 @@ export class Game {
     const stage = matchStage(this.match);
     this.stageView = new StageView(stage);
     this.scene.add(this.stageView.group);
+    this.scene.add(this.debug.group);
+    if (new URLSearchParams(location.search).has('hitbox')) this.debug.toggle(true);
+    addEventListener('keydown', this.onKey);
     this.cam = new CameraRig(stage);
     this.post = new URLSearchParams(location.search).has('nopost') ? null : new Post(this.renderer, this.scene, this.cam.cam, opts.quality ?? 'alta');
     for (const f of this.match.fighters) {
@@ -78,7 +83,8 @@ export class Game {
     };
     this.raf = requestAnimationFrame(loop);
   }
-  stop() { cancelAnimationFrame(this.raf); removeEventListener('resize', this.resize); this.input.dispose(); }
+  stop() { cancelAnimationFrame(this.raf); removeEventListener('resize', this.resize); removeEventListener('keydown', this.onKey); this.input.dispose(); }
+  private onKey = (e: KeyboardEvent) => { if (e.code === 'F2') { this.debug.toggle(); e.preventDefault(); } };
 
   readInputs(): number[] {
     return this.match.fighters.map((f, i) => this.input.read(this.input.devices[i] ?? { kind: 'none' }));
@@ -132,6 +138,7 @@ export class Game {
       v.render(f, alpha, dt, m.frame, nearestOpponent(m, f));
       if (f.st !== S.OUT && f.st !== S.DEAD) targets.push({ x: v.holder.position.x, y: v.holder.position.y });
     }
+    this.debug.update(m, matchStage(m));
     const size = this.renderer.getSize(new THREE.Vector2());
     this.cam.update(dt, targets, size.x / Math.max(1, size.y));
     if (!draw) return;

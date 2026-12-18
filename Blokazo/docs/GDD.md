@@ -80,7 +80,7 @@ Cada hitbox define daño `d`, ángulo `θ`, knockback base `BKB` y crecimiento `
 
 ```
 KB = ((((p/10 + p·d/20) · 200/(w+100) · 1.4) + 18) · KBG/100) + BKB
-Velocidad de lanzamiento = KB · 0.03 u/f   ·   Hitstun = floor(KB · 0.4) f
+Velocidad de lanzamiento = KB · 0.003 u/f (decae 0.013 u/f cada frame; gravidad ×0,35 mientras dura)   ·   Hitstun = floor(KB · 0.4) f
 θ = 361 («auto»): 0° en suelo con KB < 32, 38° en el resto
 ```
 - **Hitlag** (congelación en el impacto, ambos personajes): `clamp(floor(d·0.65 + 3), 3, 15)` f; ×1.5 en el último golpe de un smash cargado, ×0.5 en golpes múltiples intermedios. Durante el hitlag, el golpeado vibra en la dirección del golpe y puede hacer **SDI** (½ u máx).

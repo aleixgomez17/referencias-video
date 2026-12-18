@@ -4,6 +4,7 @@ import { approach, clamp } from './dmath.ts';
 import { BTN, has, stickX, stickY } from './input.ts';
 import { phys, type Phys } from './phys.ts';
 import { platAt, type StageGeo } from './stage.ts';
+import { TUNE } from './tuning.ts';
 import { S, type Fighter, type Match, type SimEvent } from './types.ts';
 
 export const MV = Object.fromEntries(MOVE_IDS.map((m, i) => [m, i])) as Record<MoveId, number>;
@@ -498,13 +499,14 @@ export function integrate(f: Fighter, ctx: Ctx) {
     if (!noGrav) {
       const maxFall = f.ff ? p.ff : p.fall;
       if (f.ff && f.vy > -p.ff) f.vy = -p.ff;
-      else f.vy = Math.max(f.vy - p.g * gmul, -maxFall);
+      // while still carried by a launch, gravity is weaker (vertical KOs stay possible)
+      else f.vy = Math.max(f.vy - p.g * gmul * (f.st === S.HITSTUN && (f.kx !== 0 || f.ky !== 0) ? TUNE.launchGrav : 1), -maxFall);
     }
   }
   // launch velocity decays
   if (f.kx !== 0 || f.ky !== 0) {
     const sp = Math.sqrt(f.kx * f.kx + f.ky * f.ky);
-    const ns = Math.max(0, sp - 0.0065);
+    const ns = Math.max(0, sp - TUNE.decay);
     if (ns === 0) { f.kx = f.ky = 0; } else { f.kx *= ns / sp; f.ky *= ns / sp; }
   }
   const px = f.x, py = f.y;
