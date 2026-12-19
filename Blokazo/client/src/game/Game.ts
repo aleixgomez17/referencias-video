@@ -7,6 +7,7 @@ import { S } from '@shared/sim/types.ts';
 import { setupRenderer } from '../render/lighting.ts';
 import { Post, type Quality } from '../render/post.ts';
 import { InputManager, type Device } from '../input/InputManager.ts';
+import { makeBots, type Bot } from '@shared/ai/index.ts';
 import { CameraRig } from './CameraRig.ts';
 import { FighterView } from './FighterView.ts';
 import { StageView } from '../stages/StageView.ts';
@@ -38,6 +39,8 @@ export class Game {
   ready = false;
   paused = false;
   frameInputs: number[] = [];
+  /** CPU players (null for humans) */
+  bots: (Bot | null)[] = [];
   onEvents: ((ev: SimEvent[]) => void)[] = [];
   /** frames simulated (debug/perf) */
   stats = { fps: 0, frames: 0, t: 0, n: 0 };
@@ -46,6 +49,7 @@ export class Game {
     this.input = input ?? new InputManager();
     opts.players.forEach((p, i) => { if (p.device) this.input.devices[i] = p.device; });
     this.match = createMatch(opts.players, opts.rules, opts.seed ?? 1);
+    this.bots = makeBots(this.match, opts.seed ?? 1);
     this.renderer = setupRenderer(canvas);
     const stage = matchStage(this.match);
     this.cam = new CameraRig(stage);
@@ -93,7 +97,7 @@ export class Game {
   private onKey = (e: KeyboardEvent) => { if (e.code === 'F2') { this.debug.toggle(); e.preventDefault(); } };
 
   readInputs(): number[] {
-    return this.match.fighters.map((f, i) => this.input.read(this.input.devices[i] ?? { kind: 'none' }));
+    return this.match.fighters.map((f, i) => this.bots[i]?.think(this.match) ?? this.input.read(this.input.devices[i] ?? { kind: 'none' }));
   }
 
   /** advance the simulation by one frame with explicit inputs (used by tests/replays/netcode) */
@@ -112,7 +116,7 @@ export class Game {
   /** lockstep (capture/tests): advance n frames with fixed inputs, then render once at 60 Hz */
   advance(n: number, inputs?: number[]) {
     for (let i = 0; i < n; i++) {
-      this.tick(inputs ?? this.readInputs());
+      this.tick(inputs ? inputs.map((x, j) => this.bots[j]?.think(this.match) ?? x) : this.readInputs());
       this.input.endFrame();
       this.render(1 / 60, i === n - 1);
     }

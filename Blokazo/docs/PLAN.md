@@ -4,7 +4,7 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 
 **Modo de ejecución:** el usuario pidió ejecutar F1–F12 seguidas, sin paradas de aprobación, y escribirle solo al terminar el juego completo (resumen, cómo ejecutarlo, cómo desplegar el online, capturas y vídeo).
 
-**Fase actual: F7 (siguiente paso: bots en `shared/src/ai/` — percepción con retraso por nivel, árbol de decisión + utilidad, recuperación, edge-guard, uso de especiales/objetos; conectar `cpu` en `match.ts`/`Game.ts`).**
+**Fase actual: F8 (siguiente paso: integrar `client/src/app/` (App, Match, pantallas) y `client/src/ui/` (Hud, Showcase, Touch, nav, i18n, settings) en `main.ts`; ajustes de `Game` para cuenta atrás/pausa/HUD).**
 
 ## F0 — Biblias + galería 3D ✅ (rehecha con arte heroico)
 - [x] Monorepo npm workspaces: `shared/` (datos + sim), `client/` (Vite + TS + Three.js), `server/` (stub).
@@ -72,8 +72,14 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 - [x] Tests `shared/test/stage.test.ts` (14): calendario y desactivación, lava, meteoritos, frutos, ventisca, gravedad, cañón; batido, bomba, martillo, muelle/estrella, esfera y determinismo con objetos + eventos (4 jugadores).
 - [x] Revisado con capturas de los 10 escenarios y de los 20 eventos forzados; consola limpia.
 
-## F7 — IA
-- [ ] Bots nivel 1–9 (percepción con retraso, árbol de decisión + utilidad, recuperación, edge-guard, parry en niveles altos).
+## F7 — IA ✅
+- [x] `shared/src/ai/bot.ts`: bots de nivel 1–9 que producen la misma entrada empaquetada que un mando (pasan por las mismas reglas). Percepción con retraso por nivel (30 → 5 frames) y predicción en niveles altos; PRNG propio sembrado (deterministas).
+- [x] Árbol de decisión: atrapado (machacar) → DI de supervivencia y *tech* (nivel ≥ 4) → opciones de borde → recuperación (salto doble, arriba+especial con dirección, lateral como impulso) → peligros del escenario (caídas, lava/marea, cañón) → defensa (escudo, salto, esquiva, **parry** temporizado en nivel ≥ 7) → objetos (coger, lanzar al rival) → castigo de *endlag* (≥ 7) → *edge-guard* (≥ 6) → neutral por utilidad.
+- [x] Utilidad de ataques: alcance real de cada movimiento (`moveReach`, derivado de las cajas de golpe) contra la posición prevista del rival al salir el golpe, daño, *startup*, *endlag*, smash para rematar, agarre contra escudo, aéreos con salto corto, proyectil para hacer zona, súper cuando la barra está llena; agarres con golpes y lanzamiento hacia el borde más cercano. Errores a niveles bajos (titubeos, recuperaciones malas).
+- [x] Arreglado en la sim: muros laterales de sólidos elevados al ir por el suelo (en el Templo se atravesaba el estrado); los bots saltan los muros.
+- [x] Cableado: `Game` crea un bot por cada jugador con `cpu > 0` (`?cpu1=…&cpu2=…`).
+- [x] Tests `shared/test/ai.test.ts`: nivel 9 gana a un muñeco, determinismo, recuperación de los 20 personajes desde fuera, nivel 9 > nivel 2. Escalera medida (10 combates por nivel contra nivel 5): L1 1/10 … L5 7/10 … L9 10/10; autodestrucciones 5/233 KOs.
+- [x] Revisado en vídeo (`artifacts/f7/f7_bots.mp4`, CPU 8 vs CPU 8 en el Templo con objetos); consola limpia.
 
 ## F8 — Presentación y meta
 - [ ] Flujo completo: título → menú → selección (hasta 4) → escenario → VS → 3-2-1 → combate → resultados.

@@ -49,6 +49,30 @@ export const totalFrames = (d: MoveDesign) => d.startup + d.active + d.endlag;
 /** real length of a move for this fighter (summons use a short pose, see poseActive) */
 export const moveLength = (f: Fighter, move: number) => { const d = moveDef(f, move); return d.startup + poseActive(f.ci, move) + d.endlag; };
 
+/** Local reach of a move (fighter space, units): x forward, y up from the feet. Used by the AI. */
+export interface Reach { x0: number; x1: number; y0: number; y1: number; both: boolean }
+const reachCache = new Map<number, Reach>();
+export function moveReach(ci: number, move: number): Reach {
+  const key = ci * 64 + move;
+  let r = reachCache.get(key);
+  if (r) return r;
+  const p = phys(ci);
+  const sx = p.h * p.reach, sy = p.h;
+  const hs = LAYOUT[MOVE_IDS[move]] ?? [];
+  r = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9, both: false };
+  for (const h of hs) {
+    const rr = h.r * p.h * (0.85 + p.reach * 0.15);
+    r.x0 = Math.min(r.x0, h.x * sx - rr); r.x1 = Math.max(r.x1, h.x * sx + rr);
+    r.y0 = Math.min(r.y0, h.y * sy - rr); r.y1 = Math.max(r.y1, h.y * sy + rr);
+    if (h.both) r.both = true;
+  }
+  if (!hs.length) r = { x0: 0, x1: 0, y0: 0, y1: 0, both: false };
+  // the opponent has a body too: count roughly half a hurtbox width
+  r.x0 -= 0.3; r.x1 += 0.3;
+  reachCache.set(key, r);
+  return r;
+}
+
 /** World-space hitboxes of a fighter on the current frame (empty if none active). Used by the sim and the training view. */
 export function activeHitboxes(f: Fighter): { x: number; y: number; r: number; grab: boolean }[] {
   if (f.st !== S.ATTACK || f.move < 0) return [];

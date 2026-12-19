@@ -519,6 +519,13 @@ export function integrate(f: Fighter, ctx: Ctx) {
     const surf = surface(st, f.gnd, m.frame);
     f.x += dx + surf.dx;
     f.y = surf.y;
+    // walls: other solids rising above the ground we stand on (e.g. a raised dais)
+    for (let i = 0; i < st.solids.length; i++) {
+      if (i === f.gnd) continue;
+      const s = st.solids[i], hw = p.w * 0.5;
+      if (s.top <= f.y + 0.05 || s.bottom >= f.y + p.h) continue;
+      if (f.x > s.x0 - hw && f.x < s.x1 + hw) { f.x = px <= (s.x0 + s.x1) / 2 ? s.x0 - hw : s.x1 + hw; f.vx = 0; f.kx = 0; }
+    }
     if (f.ky > 0.02 && f.st === S.HITSTUN) { f.gnd = -1; f.y += f.ky; }
     else if (f.x < surf.x0 || f.x > surf.x1) {
       const canFall = f.st <= S.BRAKE || f.st === S.HITSTUN || f.st === S.TURN || f.st === S.KNOCKDOWN || f.st === S.TECH || (f.st === S.ATTACK && f.move === MV.dash) || f.st === S.SHIELDBREAK;
