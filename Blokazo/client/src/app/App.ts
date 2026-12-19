@@ -326,7 +326,8 @@ export class Select extends Screen {
     const act = s.slots.map((x) => (x.kind === 'off' ? null : x.id ?? (x.kind === 'hmn' && x.cursor < ROSTER.length ? ROSTER[x.cursor].id : null)));
     const shown = act.map((id, k) => (id ? { id, k } : null)).filter(Boolean) as { id: string; k: number }[];
     shown.forEach((a, j) => {
-      const n = shown.length, x = (j - (n - 1) / 2) * (n > 2 ? 1.7 : 2.6);
+      // 3–4 fighters: tighter line shifted right so the left info panel stays clear
+      const n = shown.length, x = (j - (n - 1) / 2) * (n > 2 ? 1.55 : 2.6) + (n > 2 ? 0.95 : 0);
       actors[a.k] = { id: a.id, skin: s.slots[a.k].skin, x, z: -Math.abs(x) * 0.15, yaw: -x * 0.12 + (j % 2 ? -0.25 : 0.25), clip: s.slots[a.k].locked ? 'victory' : 'idle', mood: s.slots[a.k].locked ? 'victory' : 'normal' };
     });
     this.app.show.setActors(actors);

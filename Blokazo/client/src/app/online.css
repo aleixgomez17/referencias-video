@@ -98,4 +98,4 @@ html.cb .ol-card:nth-child(1) { --pc: #e69f00; } html.cb .ol-card:nth-child(2) {
   .ol-grid { top: 370px; grid-template-columns: repeat(10, 40px); } .ol-c { width: 40px; height: 44px; } .ol-pick { top: 470px; }
   .rp-row { grid-template-columns: 120px 1fr; } .rp-meta, .rp-acts { grid-column: 2; }
 }
-.replay-view .hud-cards { bottom: 104px; }
+.replay-view .hud-cards { bottom: 124px; }
