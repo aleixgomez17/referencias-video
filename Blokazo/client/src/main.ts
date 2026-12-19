@@ -18,6 +18,7 @@ if (params.has('play')) {
     quality: (params.get('q') as 'alta' | null) ?? 'alta',
   });
   (window as unknown as { __game: unknown }).__game = game;
+  if (params.has('lockstep')) (window as unknown as { __audio: unknown }).__audio = (await import('./audio/engine.ts')).audio;
   await game.load();
   if (params.has('lockstep')) {
     const inp = await import('@shared/sim/input.ts');

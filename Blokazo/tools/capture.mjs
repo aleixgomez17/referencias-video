@@ -3,7 +3,7 @@
 // node tools/capture.mjs out.mp4 "<query>" script.json [--every=2] [--w=1280 --h=720] [--shots=dir]
 // script.json: [{ "n": 30, "p1": "R", "p2": "L+A" }, ...]  tokens: L R U D (stick), A attack, B special,
 // J jump, S shield, G grab, X smash, T taunt, SU super, '-' neutral. Missing players get neutral.
-// Without a script file the 3rd argument may be inline JSON.
+// Without a script file the 3rd argument may be inline JSON. { "eval": "js" } runs code in the page first.
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, copyFileSync, existsSync } from 'node:fs';
@@ -31,7 +31,8 @@ if (shots) mkdirSync(shots, { recursive: true });
 let idx = 0, frame = 0;
 const t0 = Date.now();
 for (const seg of script) {
-  let left = seg.n;
+  if (seg.eval) await page.evaluate(seg.eval);
+  let left = seg.n ?? 0;
   while (left > 0) {
     const k = Math.min(every, left);
     await page.evaluate(([k, seg]) => {

@@ -4,7 +4,7 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 
 **Modo de ejecución:** el usuario pidió ejecutar F1–F12 seguidas, sin paradas de aprobación, y escribirle solo al terminar el juego completo (resumen, cómo ejecutarlo, cómo desplegar el online, capturas y vídeo).
 
-**Fase actual: F4 (siguiente paso: `client/src/fx/` — partículas GPU, chispas de golpe por elemento, flashes, shake/hitstop, y audio procedural en `client/src/audio/`).**
+**Fase actual: F5 (siguiente paso: mecánicas especiales de los movesets en `shared/src/sim/` — proyectiles por etiqueta, contras, invocaciones, trampas, teletransportes, zonas — y pasivas; después súper con cinemática).**
 
 ## F0 — Biblias + galería 3D ✅ (rehecha con arte heroico)
 - [x] Monorepo npm workspaces: `shared/` (datos + sim), `client/` (Vite + TS + Three.js), `server/` (stub).
@@ -45,9 +45,15 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 - [x] **Calibración de KO** (`shared/src/sim/tuning.ts`): lanzamiento 0,003 u/f por punto de KB, decaimiento 0,013, gravedad ×0,35 durante el lanzamiento. Smash lateral sin cargar en el centro: medio vs medio ≈ 125 %, Volkan vs pluma ≈ 65 %, vs superpesado ≈ 90 %.
 - [x] Tests `shared/test/combat.test.ts`: frame data de los 20 × (8 terrestres + 5 aéreos + especiales sin comportamiento especial) — el primer frame activo es `startup`, dura `active` y el total es `startup+active+endlag`; KB por peso; staling; escudo/rotura/dizzy; parry; agarre+lanzamiento; clank; tech; DI.
 
-## F4 — Game feel
-- [ ] Chispas por elemento, smears/estelas, shake direccional, flash, CA en impactos, freeze de KO, ralentización final.
-- [ ] Audio Web Audio: SFX procedurales por personaje/material, anunciador, música por capas.
+## F4 — Game feel ✅
+- [x] `client/src/fx/Particles.ts`: partículas instanciadas en GPU (estela, brillo, humo, esquirla, estrella, anillo), pools aditivo + alfa.
+- [x] `client/src/fx/Trail.ts`: *smear* de cinta que sigue la punta del arma (o la mano/pie más rápido) durante los frames activos.
+- [x] `client/src/fx/Fx.ts` (director): chispas direccionales por elemento y color de jugador, estrella + destello, anillos, flash del golpeado, shake direccional, *punch-in* de cámara, aberración cromática en impactos, flash de pantalla en parry/KO, rayo y onda de KO con *freeze* + cámara lenta, cámara lenta final, polvo de salto/aterrizaje/dash, burbuja de escudo con fresnel, rotura de escudo, tech, respawn, brillo de carga del smash.
+- [x] Audio Web Audio (`client/src/audio/`): motor con buses sfx/voz/música, compresor + limitador y reverb generada; contexto creado en el primer gesto (sin avisos de autoplay); ajustes persistentes.
+- [x] SFX procedurales: impactos en 3 capas por material del atacante (carne, metal, piedra, energía, madera, agua) y potencia, escudo, parry, clank, rotura, *swish* sincronizado con el golpe (con/sin arma), pasos, saltos, aterrizajes, borde, KO, carga, UI.
+- [x] Voces por personaje (gruñidos con formantes según `voice.pitch/timbre`): esfuerzo, daño, daño fuerte, KO, burla. Anunciador con *stinger* + síntesis de voz en español.
+- [x] Música procedural por capas (`music.ts`): un tema por escenario + menú/selección/resultados (tempo, modo, progresión, timbres, batería); la intensidad sube con el daño, la última vida y la muerte súbita (pads+bajo → batería → arpegio → melodía).
+- [x] Verificado: captura con FX revisada; grabación de la salida de audio de un combate (música + golpes, sin saturar tras el limitador); consola limpia.
 
 ## F5 — Movesets completos
 - [ ] Los 26 movimientos × 20 personajes con sus mecánicas (proyectiles, contras, invocaciones, trampas, teletransportes).

@@ -11,6 +11,8 @@ import { CameraRig } from './CameraRig.ts';
 import { FighterView } from './FighterView.ts';
 import { StageView } from './StageView.ts';
 import { DebugView } from './DebugView.ts';
+import { Fx } from '../fx/Fx.ts';
+import { GameAudio } from '../audio/GameAudio.ts';
 
 export interface GameOptions { players: (PlayerSetup & { device?: Device })[]; rules?: Partial<Rules>; seed?: number; quality?: Quality }
 
@@ -26,6 +28,8 @@ export class Game {
   post: Post | null;
   stageView: StageView;
   readonly debug = new DebugView();
+  fx!: Fx;
+  sound: GameAudio;
   private acc = 0;
   private last = 0;
   private raf = 0;
@@ -61,6 +65,9 @@ export class Game {
       this.views.push(v);
       this.scene.add(v.holder);
     }
+    this.fx = new Fx(this.views, this.cam, this.post, stage, canvas.parentElement ?? undefined);
+    this.scene.add(this.fx.group);
+    this.sound = new GameAudio(this.match);
     addEventListener('resize', this.resize);
     this.resize();
   }
@@ -83,7 +90,7 @@ export class Game {
     };
     this.raf = requestAnimationFrame(loop);
   }
-  stop() { cancelAnimationFrame(this.raf); removeEventListener('resize', this.resize); removeEventListener('keydown', this.onKey); this.input.dispose(); }
+  stop() { cancelAnimationFrame(this.raf); removeEventListener('resize', this.resize); removeEventListener('keydown', this.onKey); this.input.dispose(); this.fx.dispose(); this.sound.dispose(); }
   private onKey = (e: KeyboardEvent) => { if (e.code === 'F2') { this.debug.toggle(); e.preventDefault(); } };
 
   readInputs(): number[] {
@@ -95,6 +102,9 @@ export class Game {
     const ev = step(this.match, inputs);
     for (const v of this.views) v.capture(this.match.fighters[v.slot]);
     for (const e of ev) if (e.k === 'respawn') this.views[e.v].teleport(this.match.fighters[e.v]);
+    this.fx.onEvents(ev, this.match);
+    this.sound.onEvents(ev, this.match);
+    this.sound.update(this.match);
     for (const cb of this.onEvents) cb(ev);
     return ev;
   }
@@ -113,7 +123,7 @@ export class Game {
     this.last = now;
     dt = Math.min(dt, 0.1);
     if (this.ready && !this.paused) {
-      this.acc += dt;
+      this.acc += dt * this.fx.timeScale;
       let steps = 0;
       while (this.acc >= STEP && steps < 5) {
         this.tick(this.readInputs());
@@ -139,6 +149,7 @@ export class Game {
       if (f.st !== S.OUT && f.st !== S.DEAD) targets.push({ x: v.holder.position.x, y: v.holder.position.y });
     }
     this.debug.update(m, matchStage(m));
+    this.fx.update(dt, m);
     const size = this.renderer.getSize(new THREE.Vector2());
     this.cam.update(dt, targets, size.x / Math.max(1, size.y));
     if (!draw) return;
