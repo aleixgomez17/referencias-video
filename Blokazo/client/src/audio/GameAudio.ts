@@ -76,9 +76,22 @@ export class GameAudio {
           if (e.name === 'boom') sfx.boom(e.r ?? 1, pan);
           else if (e.name === 'teleport' || e.name === 'checkpoint') sfx.magic('teleport', pan);
           else if (e.name === 'reflect' || e.name === 'counter' || e.name === 'freeze' || e.name === 'heal' || e.name === 'glitch' || e.name === 'note' || e.name === 'tempo' || e.name === 'vanish' || e.name === 'block' || e.name === 'overheat') sfx.magic(e.name, pan);
-          else if (e.name === 'spring' || e.name === 'pulse') sfx.jump(true, pan);
+          else if (e.name === 'spring' || e.name === 'pulse' || e.name === 'bounce') sfx.jump(true, pan);
+          else if (e.name === 'quack') sfx.item('quack', pan);
+          else if (e.name === 'hammer') sfx.item('bonk', pan);
+          else if (e.name === 'orbhit') sfx.item('orb', pan);
+          else if (e.name === 'splat') sfx.item('splat', pan);
           break;
         }
+        case 'item': {
+          const pan = e.v >= 0 ? panOf(m.fighters[e.v].x) : 0;
+          if (e.what === 'pick') sfx.item(e.kind === 4 ? 'star' : 'pick', pan);
+          else if (e.what === 'throw') sfx.item('throw', pan);
+          else if (e.what === 'spawn') sfx.item('spawn', 0);
+          else if (e.what === 'break') sfx.item('break', pan);
+          break;
+        }
+        case 'event': if (e.name.startsWith('warn:')) sfx.alarm(); break;
         case 'super': {
           const f = m.fighters[e.v];
           if (e.phase === 0) { sfx.superRise(panOf(f.x)); sfx.voice(ROSTER[f.ci], 'taunt', panOf(f.x)); music.intensity = 1; }

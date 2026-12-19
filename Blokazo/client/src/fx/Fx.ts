@@ -377,7 +377,11 @@ export class Fx {
       case 'overheat': for (let i = 0; i < 26; i++) this.particles.spawn({ x: e.x + rnd(-0.6, 0.6), y: e.y + rnd(0, 2.2), z: 0.4, vy: rnd(1, 4), color: i % 2 ? 0xff5a12 : 0xffb02e, hdr: 3, size: rnd(0.1, 0.25), life: rnd(0.5, 1), kind: 1, g: -2 }); this.cam.shake(0.2); break;
       case 'note': this.particles.spawn({ x: e.x, y: e.y + 2.2, z: 0.5, vy: 1.2, color: 0xffd84a, hdr: 3, size: 0.35, life: 0.6, kind: 4, spin: 3 }); this.ring(e.x, e.y + 1, 0xffd84a, 0.3, 1.6, 0.25, 2); break;
       case 'tempo': for (let i = 0; i < 3; i++) this.ring(e.x, e.y, col, 0.3 + i * 0.4, 2.5 + i, 0.3 + i * 0.1, 2.5); break;
-      case 'spring': case 'pulse': this.ring(e.x, e.y + 0.1, col, 0.3, 1.8, 0.22, 2.5); this.dust(e.x, e.y, 6, 0.8); break;
+      case 'quack': this.sparkle(e.x, e.y + 0.4, 8, 0xffe040); this.ring(e.x, e.y + 0.4, 0xffe040, 0.2, 1.4, 0.2, 2); break;
+      case 'hammer': this.burst(e.x, e.y, 0.3, 0, 6, 0xffe0a0, 4, 2, 0.15); break;
+      case 'orbhit': this.ring(e.x, e.y, 0xd080ff, 0.3, 2.2, 0.25, 3); this.burst(e.x, e.y, 0.5, 0, 16, 0xe0a0ff, 7, 3, 0.25); this.pulseCA(0.4); break;
+      case 'splat': for (let i = 0; i < 14; i++) this.particles.spawn({ x: e.x, y: e.y + 0.2, z: 0.4, vx: rnd(-3, 3), vy: rnd(1, 4), color: 0xff9ab0, hdr: 1.4, size: rnd(0.08, 0.16), life: rnd(0.4, 0.7), kind: 1, g: 14 }); break;
+      case 'spring': case 'pulse': case 'bounce': this.ring(e.x, e.y + 0.1, col, 0.3, 1.8, 0.22, 2.5); this.dust(e.x, e.y, 6, 0.8); break;
       case 'vanish': for (let i = 0; i < 24; i++) this.particles.spawn({ x: e.x + rnd(-0.5, 0.5), y: e.y + rnd(-0.8, 0.8), z: 0.5, vx: rnd(-2, 2), vy: rnd(0, 3), color: [0xff6ad5, 0x6ad5ff, 0xffe06a, 0x8aff8a][i % 4], hdr: 2.6, size: rnd(0.06, 0.12), life: rnd(0.4, 0.8), kind: 3, g: 4, spin: rnd(-9, 9) }); break;
       case 'checkpoint': case 'distill': this.ring(e.x, e.y + 0.05, col, 0.2, 1.6, 0.35, 3); this.sparkle(e.x, e.y + 1, 10, col); break;
     }

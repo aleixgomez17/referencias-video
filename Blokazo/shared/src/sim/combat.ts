@@ -1,4 +1,5 @@
 // Moves, hitboxes, damage/knockback (GDD §4.2–4.4), shields, parries, grabs, projectiles, KOs.
+import { hitItems } from './items.ts';
 import { MOVE_IDS, type MoveDesign, type MoveId } from '../characters/types.ts';
 import { approach, clamp, dcos, dsin } from './dmath.ts';
 import { airDrift, B_ATK, B_GRAB, B_JUMP, B_SPEC, breakShield, isAir, MV, type Ctx } from './fighter.ts';
@@ -264,6 +265,7 @@ export function resolveHits(m: Match, ctx: Ctx) {
     if (a.hitlag > 0) continue;
     const boxes = activeHitboxes(a);
     if (!boxes.length) continue;
+    if (m.items.length) hitItems(m, ctx, a, boxes);
     for (const v of F) {
       if (v === a || !canBeHit(v) || (a.hitMask & (1 << v.slot)) || sameTeam(m, a, v)) continue;
       const hb = hurtbox(v);

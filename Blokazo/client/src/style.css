@@ -56,3 +56,20 @@ button { font-family: inherit; }
 .super-cine.out .sc-banner { animation: sc-out .35s ease-in forwards; }
 @keyframes sc-in { to { transform: skewY(-4deg) translateX(0); } }
 @keyframes sc-out { from { transform: skewY(-4deg) translateX(0); opacity: 1; } to { transform: skewY(-4deg) translateX(30%); opacity: 0; } }
+
+/* stage event warning banner */
+.ev-banner { position: fixed; left: 50%; top: 13%; transform: translateX(-50%) skewX(-12deg); z-index: 5; pointer-events: none;
+  padding: .45em 2.2em .5em; font: 800 clamp(18px, 2.6vw, 34px)/1 var(--font-display, 'Segoe UI', system-ui, sans-serif); letter-spacing: .06em; text-transform: uppercase;
+  color: #fff6e0; background: linear-gradient(180deg, #2a1a12 0%, #120a08 100%); border: 2px solid #ffb02e; box-shadow: 0 0 0 1px #000, 0 8px 30px #0009, inset 0 0 24px #ff7a1a44;
+  text-shadow: 0 2px 0 #000, 0 0 14px #ff9a3a; opacity: 0; }
+.ev-banner::before, .ev-banner::after { content: ''; position: absolute; top: 0; bottom: 0; width: 1.4em;
+  background: repeating-linear-gradient(-45deg, #ffb02e 0 8px, #1a1008 8px 16px); }
+.ev-banner::before { left: 0; } .ev-banner::after { right: 0; }
+.ev-banner.on { animation: ev-in 2.6s cubic-bezier(.2,.9,.2,1) forwards; }
+@keyframes ev-in { 0% { opacity: 0; transform: translateX(-50%) skewX(-12deg) scale(1.6); } 8% { opacity: 1; transform: translateX(-50%) skewX(-12deg) scale(1); }
+  14%, 28%, 42% { filter: brightness(1.6); } 21%, 35% { filter: brightness(1); } 85% { opacity: 1; transform: translateX(-50%) skewX(-12deg) scale(1); } 100% { opacity: 0; transform: translateX(-50%) skewX(-12deg) scale(.96); } }
+.ev-dark { position: fixed; inset: 0; pointer-events: none; z-index: 3; opacity: 0; transition: opacity 1.2s ease;
+  background: radial-gradient(ellipse at 50% 55%, #0000 0%, #000a 55%, #000e 100%); }
+.ev-scan { position: fixed; inset: 0; pointer-events: none; z-index: 3; opacity: 0; transition: opacity .3s;
+  background: repeating-linear-gradient(0deg, #ff2bd61a 0 2px, #0000 2px 5px); mix-blend-mode: screen; animation: ev-scan 0.25s steps(2) infinite; }
+@keyframes ev-scan { 50% { transform: translateY(3px); } }

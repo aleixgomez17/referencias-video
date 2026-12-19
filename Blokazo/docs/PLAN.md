@@ -4,7 +4,7 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 
 **Modo de ejecución:** el usuario pidió ejecutar F1–F12 seguidas, sin paradas de aprobación, y escribirle solo al terminar el juego completo (resumen, cómo ejecutarlo, cómo desplegar el online, capturas y vídeo).
 
-**Fase actual: F6 (siguiente paso: escenarios esculpidos en `client/src/stages/` — kit de materiales procedurales, cielo, capas de parallax, partículas ambientales, agua/lava; eventos en `shared/src/sim/events.ts`; objetos en `shared/src/sim/items.ts`).**
+**Fase actual: F7 (siguiente paso: bots en `shared/src/ai/` — percepción con retraso por nivel, árbol de decisión + utilidad, recuperación, edge-guard, uso de especiales/objetos; conectar `cpu` en `match.ts`/`Game.ts`).**
 
 ## F0 — Biblias + galería 3D ✅ (rehecha con arte heroico)
 - [x] Monorepo npm workspaces: `shared/` (datos + sim), `client/` (Vite + TS + Three.js), `server/` (stub).
@@ -64,9 +64,13 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 - [x] Tests `shared/test/specials.test.ts` (18): todos los neutrales invocan algo, alcance, reflector, contra + floración, paso de sombra, garfio, torreta/autómata, órbita, congelación, tropiezo, veneno, Calor, Frame perdido, coral, Impulso, Mutis y determinismo de una pelea de 4 con especiales.
 - [x] Revisado con capturas: proyectiles/torreta/autómata, campo gravitatorio y súper de Volkan (rótulo «CORAZÓN DE VOLCÁN»); destello final atenuado. Consola limpia.
 
-## F6 — Escenarios
-- [ ] 10 escenarios esculpidos con 4–6 capas de parallax, niebla, partículas, reflejos, eventos activables y versión Torneo.
-- [ ] Objetos (10) con frecuencia configurable.
+## F6 — Escenarios ✅
+- [x] Kit de arte (`client/src/stages/kit.ts`, `props.ts`): material PBR procedural inyectado en `MeshPhysicalMaterial` (fbm en espacio de mundo, estratos, baldosas con juntas y brillo opcional, grietas Voronoi enmascaradas y pulsantes, nieve/musgo en caras superiores, humedad, *bump* por derivadas), islas flotantes por anillos de superelipse con ruido 3D y repisas, placas de suelo, cielo procedural (sol, estrellas, nebulosa, aurora, nubes), siluetas de cordillera con niebla, fluidos (lava, agua, mercurio, nubes, vacío), columnas estriadas, arcos góticos, cristales, tubos/ramificaciones, *blobs* orgánicos, haces volumétricos, *sprites* de brillo y texturas de lienzo.
+- [x] 10 escenarios (`stages1.ts`, `stages2.ts`) con su luz (clave/relleno/contra), entorno PMREM, niebla, gradación y *bloom*, 3–4 capas de profundidad, utilería animada y 2 emisores de partículas ambientales cada uno: Forja (obsidiana con grietas de lava, rejillas con cadenas, volcán, cascadas de lava), Picos (roca nevada, hielo pulido, carámbanos, pinos, picos), Templo (pirámide escalonada de arenisca, columnata, obeliscos, pirámides y dunas), Catedral (nave con arcadas, rosetón de vidriera con haces de color, balcones con balaustrada, lago de mercurio), Dojo (tarima, tejados con farolillos, puente, bonsái gigante, pagodas), Arrecife (coral, almeja iridiscente, kelp animado, rayos de luz, ballena-farol), Servidor (casco con juntas de neón, paneles holográficos, torres con LEDs, anillos, rejilla infinita), Carpa (pista con faldón de rombos, carpa a rayas, gradas con público, focos, guirnaldas, trapecio), Bosque (isla de musgo, setas-plataforma con láminas luminosas, setas gigantes, raíces), Estación (casco con franja de peligro, propulsores, pasarelas, planeta con atmósfera, anillo orbital, paneles solares, cometa).
+- [x] Eventos deterministas (`shared/src/sim/events.ts`), 2 por escenario, con aviso de 3 s y estado en `Match.ev`: lava, yunques, ventisca, carámbanos, eclipse, arenas movedizas, mercurio (resbala), rosetón, floración, frutos curativos, marea (flotación), ola de la ballena, fallo de gravedad, píxeles muertos, cañón humano, foco, esporas, setas saltarinas, meteoritos, rotación. Desactivables y nulos en versión Torneo. Cliente `stages/Hazards.ts`: cartel de aviso + alarma, volúmenes de lava/agua, marcadores en el suelo, objetos que caen, bala de cañón con retícula, oscuridad, ventisca, esporas, *scanlines*, giro de cámara.
+- [x] 10 objetos (`shared/src/sim/items.ts`): coger con Ataque sin iniciar ataque, lanzar con dirección, Bloque Bomba, Martillo (golpes automáticos), Batido, Muelle, Estrella (invencible), Cubo Misterio, Esfera Súper (3 golpes), Pato (aturde), Imán y Fragmento (solo en sus modos). Frecuencia por reglas (`?items=0–3`). Cliente `fx/Items.ts` (modelos de juguete procedurales, mano, giro al lanzar, parpadeo antes de desaparecer, martillo con balanceo, aura arcoíris) y sonidos.
+- [x] Tests `shared/test/stage.test.ts` (14): calendario y desactivación, lava, meteoritos, frutos, ventisca, gravedad, cañón; batido, bomba, martillo, muelle/estrella, esfera y determinismo con objetos + eventos (4 jugadores).
+- [x] Revisado con capturas de los 10 escenarios y de los 20 eventos forzados; consola limpia.
 
 ## F7 — IA
 - [ ] Bots nivel 1–9 (percepción con retraso, árbol de decisión + utilidad, recuperación, edge-guard, parry en niveles altos).

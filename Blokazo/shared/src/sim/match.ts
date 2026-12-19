@@ -4,7 +4,8 @@ import { finishSuper, releaseGrab, resolveHits, startMove, stepGrab, stepGrabbed
 import { stepProjectiles } from './specials.ts';
 import { integrate, newFighter, stepFighter, type Ctx } from './fighter.ts';
 import { stepHooks } from './hooks.ts';
-import { stepItems } from './items.ts';
+import { stepItems, preItems } from './items.ts';
+import { stepEvents, eventMods, eventsOn } from './events.ts';
 import { stageById, type StageGeo } from './stage.ts';
 import { S, type Fighter, type Match, type Rules, type SimEvent } from './types.ts';
 
@@ -37,9 +38,17 @@ export function matchStage(m: Match): StageGeo {
   return s;
 }
 
+function stageWithEvents(m: Match) {
+  const st = matchStage(m);
+  if (!eventsOn(m)) return st;
+  const e = eventMods(m);
+  if (e.grav === 1 && e.slip === 0) return st;
+  return { ...st, gravity: (st.gravity ?? 1) * e.grav, slippery: Math.max(st.slippery ?? 0, e.slip) };
+}
+
 export function makeCtx(m: Match, ev: SimEvent[]): Ctx {
   const ctx: Ctx = {
-    m, stage: matchStage(m), ev,
+    m, stage: stageWithEvents(m), ev,
     ledgeTaken: (ledge, self) => m.fighters.some((o) => o.slot !== self && o.ledge === ledge && o.st === S.LEDGE),
     startMove: (f, move) => startMove(f, move, ctx),
   };
@@ -59,6 +68,7 @@ export function step(m: Match, inputs: number[]): SimEvent[] {
     return ev;
   }
   const F = m.fighters;
+  inputs = preItems(m, ctx, inputs);
   for (const f of F) {
     const inp = inputs[f.slot] ?? 0;
     stepGrabbed(f, inp);
@@ -66,6 +76,7 @@ export function step(m: Match, inputs: number[]): SimEvent[] {
   }
   for (const f of F) { stepMove(f, inputs[f.slot] ?? 0, ctx); stepGrab(f, inputs[f.slot] ?? 0, m, ctx); }
   stepHooks(m, ctx, inputs);
+  stepEvents(m, ctx);
   for (const f of F) { integrate(f, ctx); f.t++; }
   stepProjectiles(m, ctx);
   stepItems(m, ctx, inputs);

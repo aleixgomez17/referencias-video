@@ -72,6 +72,8 @@ export interface Fighter {
   marks: number[];
   /** movement speed multiplier from passives/statuses (set each frame by hooks) */
   spd: number;
+  /** items: held item id (-1), hammer / star / coin-magnet timers, rainbow shards collected */
+  item: number; hammer: number; star: number; coinT: number; frags: number;
   // stats for results
   kos: number; falls: number; dealt: number; taken: number; hits: number; parries: number;
 }
@@ -115,6 +117,8 @@ export interface Rules {
   teams: boolean;
   friendlyFire: boolean;
   handicap?: number[];
+  /** coin modes (enables the Coin Magnet) and reward modes (enables Rainbow Shards) */
+  coins?: boolean; rewards?: boolean;
 }
 
 export interface Match {

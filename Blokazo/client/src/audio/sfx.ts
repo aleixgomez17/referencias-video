@@ -227,3 +227,27 @@ export function superRise(pan = 0) {
   audio.noise(o, t, 1.8, { type: 'bandpass', f0: 200, f1: 4000, q: 1.2, gain: 0.25, attack: 1.4 });
   audio.tone(o, t, 1.8, { type: 'sawtooth', f0: 55, f1: 220, gain: 0.14, attack: 1.2 });
 }
+
+/** items & stage events */
+export function item(kind: 'pick' | 'throw' | 'spawn' | 'quack' | 'bonk' | 'orb' | 'break' | 'star' | 'splat', pan = 0) {
+  if (!ready()) return;
+  const t = audio.now, o = audio.out(audio.sfx, pan, 0.25);
+  switch (kind) {
+    case 'pick': audio.tone(o, t, 0.08, { type: 'triangle', f0: 660, f1: 990, gain: 0.12 }); audio.tone(o, t + 0.05, 0.1, { type: 'triangle', f0: 1320, gain: 0.08 }); break;
+    case 'throw': audio.noise(o, t, 0.18, { type: 'bandpass', f0: 600, f1: 2400, q: 1.5, gain: 0.22 }); break;
+    case 'spawn': for (const [i, f] of [1046, 1318, 1568, 2093].entries()) audio.tone(o, t + i * 0.05, 0.25, { type: 'sine', f0: f, gain: 0.05 }); break;
+    case 'quack': audio.tone(o, t, 0.16, { type: 'sawtooth', f0: 520, f1: 380, gain: 0.12 }); audio.noise(o, t, 0.14, { type: 'bandpass', f0: 1200, q: 6, gain: 0.15 }); break;
+    case 'bonk': audio.tone(o, t, 0.12, { type: 'square', f0: 420, f1: 180, gain: 0.14 }); audio.tone(o, t, 0.25, { type: 'triangle', f0: 1100, f1: 900, gain: 0.08 }); break;
+    case 'orb': audio.tone(o, t, 0.3, { type: 'sine', f0: 1760, f1: 1320, gain: 0.1 }); audio.noise(o, t, 0.1, { type: 'highpass', f0: 5000, gain: 0.15 }); break;
+    case 'break': audio.noise(o, t, 0.6, { type: 'highpass', f0: 3000, f1: 800, gain: 0.3 }); for (const [i, f] of [523, 784, 1046, 1568].entries()) audio.tone(o, t + i * 0.06, 0.5, { type: 'triangle', f0: f, gain: 0.08 }); break;
+    case 'star': for (let i = 0; i < 8; i++) audio.tone(o, t + i * 0.06, 0.1, { type: 'square', f0: [523, 659, 784, 1046][i % 4] * (i < 4 ? 1 : 2), gain: 0.05 }); break;
+    case 'splat': audio.noise(o, t, 0.2, { type: 'lowpass', f0: 1200, f1: 200, gain: 0.3 }); break;
+  }
+}
+/** stage event warning: two-tone alarm */
+export function alarm() {
+  if (!ready()) return;
+  const t = audio.now, o = audio.out(audio.sfx, 0, 0.3);
+  for (let i = 0; i < 3; i++) { audio.tone(o, t + i * 0.36, 0.17, { type: 'square', f0: 880, gain: 0.07 }); audio.tone(o, t + i * 0.36 + 0.18, 0.17, { type: 'square', f0: 660, gain: 0.07 }); }
+  audio.tone(o, t, 1.1, { type: 'sine', f0: 110, gain: 0.12 });
+}

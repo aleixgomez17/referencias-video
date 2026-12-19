@@ -4,10 +4,13 @@ import * as THREE from 'three';
 import type { StageGeo } from '@shared/sim/stage.ts';
 
 export class CameraRig {
-  readonly cam = new THREE.PerspectiveCamera(30, 16 / 9, 0.5, 160);
+  readonly cam = new THREE.PerspectiveCamera(30, 16 / 9, 0.5, 1200);
   private pos = new THREE.Vector3(0, 3, 30);
   private look = new THREE.Vector3(0, 2, 0);
+  get target() { return this.look; }
   trauma = 0;
+  /** stage-event camera roll (radians), eased */
+  roll = 0; private rollNow = 0;
   shakeDir = new THREE.Vector2();
   punch = 0; // extra zoom-in (0..1)
   punchAt = new THREE.Vector3();
@@ -42,7 +45,8 @@ export class CameraRig {
     this.trauma = Math.max(0, this.trauma - dt * 1.6);
     this.cam.position.set(this.pos.x + sx, this.pos.y + sy, this.pos.z);
     this.cam.lookAt(this.look.x + sx * 0.6, this.look.y + sy * 0.6, this.look.z);
-    this.cam.rotation.z += sx * 0.012;
+    this.rollNow += (this.roll - this.rollNow) * (1 - Math.exp(-dt * 1.5));
+    this.cam.rotation.z += sx * 0.012 + this.rollNow;
     this.cam.updateProjectionMatrix();
   }
   shake(amount: number, dx = 0, dy = 0) {

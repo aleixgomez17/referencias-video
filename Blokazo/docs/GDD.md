@@ -121,32 +121,38 @@ Implementadas en `shared/src/sim/specials.ts` (comportamientos por datos) y `sha
 ### 4.7 Objetos (activables, frecuencia Nada/Baja/Media/Alta)
 | Objeto | Efecto |
 |---|---|
-| Bloque Bomba | Se lanza; explota al tocar (15 %, KB alto). |
-| Martillo de Juguete | 8 s de golpes potentes automáticos; no puede saltar dos veces. |
-| Batido Curativo | −30 %. |
-| Muelle | Se coloca; rebota a quien lo pisa. |
-| Estrella de Vinilo | 8 s invencible + velocidad. |
-| Cubo Misterio | Puede dar cualquier objeto… o explotar. |
-| Esfera Súper | Al romperla (3 golpes) llena la barra de súper. |
-| Pato Lanzable | Se lanza en parábola; aturde 30 f. |
-| Imán de Monedas | En modos con monedas: 2× monedas 15 s. |
-| Fragmento Arcoíris | Otorga 5 fragmentos de skin al ganar la partida (solo online/bots). |
+| Bloque Bomba | Se lanza; explota al tocar a alguien o el suelo (15 %, KB alto). |
+| Martillo de Juguete | 8 s de golpes automáticos (13 %, ciclo de 26 f); sin ataques normales ni doble salto. |
+| Batido Curativo | −30 % al cogerlo. |
+| Muelle | Se lanza o se suelta; al posarse rebota a quien lo pisa. |
+| Estrella de Vinilo | Al tocarla: 8 s invencible + 30 % de velocidad. |
+| Cubo Misterio | Al cogerlo: 25 % explota; si no, se convierte en otro objeto. |
+| Esfera Súper | Al romperla (3 golpes) llena la barra de súper de quien da el último. |
+| Pato Lanzable | Se lanza; aturde 30 f (6 %). |
+| Imán de Monedas | Solo en modos con monedas: 2× monedas 15 s. |
+| Fragmento Arcoíris | Solo en modos con recompensa: +1 fragmento de skin. |
+
+Se cogen con **Ataque** cerca del objeto (no inicia ataque); con un objeto en la mano, **Ataque** lo lanza (el stick elige adelante/arriba/abajo/atrás). Frecuencia: Nada/Baja/Media/Alta (≈18/11/6 s entre apariciones, máx. 3 en el escenario); desaparecen tras 15 s parpadeando los 2 últimos.
 
 ## 5. Escenarios
 Diez escenarios originales. Cada uno tiene **eventos** activables (desactivarlos no cambia la geometría) y una **versión Torneo**: plataforma única plana con bordes, mismas medidas (ancho 14 u), mismo fondo sin eventos.
 
 | # | Escenario | Tema / personaje vinculado | Geometría | Eventos |
 |---|---|---|---|---|
-| 1 | **Forja del Volcán** | Volkan | Principal + 2 plataformas de rejilla | Ríos de lava suben por un lado (aviso 3 s); yunques caen del techo. |
-| 2 | **Picos de Escarcha** | Escarcha | Principal resbaladiza + carámbano central | Ventisca empuja lateralmente; el carámbano cae y se rompe. |
-| 3 | **Templo del Sol** | Scarabeo | Pirámide escalonada con 3 alturas | Eclipse: oscuridad 8 s (solo se ven contornos); arena movediza en los bordes. |
-| 4 | **Catedral de Mercurio** | Azogue, Sepia | Nave gótica en ruinas + 2 balcones móviles | Lluvia de mercurio vuelve resbaladizo el suelo; el rosetón se rompe y abre un hueco. |
-| 5 | **Dojo del Bonsái** | Raíz | Tejados a dos aguas + puente | Floración: pétalos ralentizan el aire; el bonsái gigante deja caer frutos curativos. |
-| 6 | **Arrecife Abisal** | Abisal, Marejada | Arrecife con plataformas de coral | Marea sube y baja (zona de agua con flotación); una ballena-farol cruza el fondo y empuja con su ola. |
-| 7 | **Servidor Corrupto** | Glitch | Plataformas que aparecen/desaparecen en patrón | Glitches: la gravedad se invierte 5 s, píxeles muertos se convierten en paredes. |
-| 8 | **Gran Carpa** | Prisma | Pista circular + trapecios móviles | Cañón humano dispara a un jugador al azar; foco que deslumbra. |
-| 9 | **Bosque Champiñón** | Morilla, Espinal | Setas gigantes rebotadoras | Esporas: niebla que esconde el % del HUD; setas crecen y menguan. |
-| 10 | **Estación Orbital Cometa** | Kometa, Nébulo, Torque | Anillo de plataformas en gravedad baja | Lluvia de meteoritos; la estación rota y cambia la vista 90°. |
+| 1 | **Forja del Volcán** | Volkan | Isla de obsidiana + 2 rejillas colgadas de cadenas | Ríos de lava suben por un lado (12 %, lanza hacia arriba); lluvia de yunques (16 %, meteoro). |
+| 2 | **Picos de Escarcha** | Escarcha | Principal helada (resbaladiza) + plataforma de hielo colgada de un carámbano | Ventisca empuja lateralmente; carámbanos caen sobre el centro (14 %). |
+| 3 | **Templo del Sol** | Scarabeo | Pirámide escalonada con 2 alturas + altar flotante | Eclipse: oscuridad 8 s; arenas movedizas en los bordes (velocidad ×0,5). |
+| 4 | **Catedral de Mercurio** | Azogue, Sepia | Nave gótica + 2 balcones móviles | Lluvia de mercurio: suelo resbaladizo; el rosetón se rompe y llueven cristales (8 %). |
+| 5 | **Dojo del Bonsái** | Raíz | Tarima de madera, tejados a dos aguas + puente | Floración: aire más lento y gravedad ×0,85; el bonsái deja caer frutos (−8 %). |
+| 6 | **Arrecife Abisal** | Abisal, Marejada | Arrecife con repisas de coral + almeja móvil | Marea sube y baja (flotación); la ballena-farol empuja con su ola. |
+| 7 | **Servidor Corrupto** | Glitch | Casco de datos + paneles holográficos | Fallo de gravedad (×0,4, 5,5 s); píxeles muertos aparecen y electrocutan (7 %). |
+| 8 | **Gran Carpa** | Prisma | Pista circular + trapecio móvil | Cañón humano dispara a un jugador al azar (14 %); foco cegador. |
+| 9 | **Bosque Champiñón** | Morilla, Espinal | Isla de musgo + setas gigantes como plataformas | Esporas: niebla que esconde el % del HUD; setas saltarinas (rebotan al aterrizar). |
+| 10 | **Estación Orbital Cometa** | Kometa, Nébulo, Torque | Casco orbital + pasarelas en gravedad baja | Lluvia de meteoritos (13 %); la estación rota (vista inclinada, gravedad ×0,72). |
+
+**Calendario de eventos** (determinista, `shared/src/sim/events.ts`): el primero llega a los 20 s; después, uno cada 15–30 s. Aviso de 3 s (cartel + alarma + marcador en el suelo para lo que cae). Todo el estado vive en `Match.ev` (8 números), así que entra en el *snapshot*, el rollback y las repeticiones. Desactivar los eventos (o la versión Torneo) no cambia la geometría.
+
+**Arte de escenarios** (`client/src/stages/`): islas esculpidas por anillos de superelipse con ruido 3D, materiales PBR procedurales en espacio de mundo (estratos, baldosas con juntas, grietas de lava enmascaradas, nieve/musgo en caras superiores, humedad), cielo procedural (sol, estrellas, nebulosa, aurora, nubes), 3–4 capas de siluetas con niebla atmosférica, fluidos (lava, agua, mercurio, nubes, vacío), haces de luz volumétricos, partículas ambientales por escenario y gradación de color, *bloom* e iluminación propios.
 
 Más tarde (no en el alcance de las fases F0–F12): editor de escenarios.
 

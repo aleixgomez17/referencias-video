@@ -4,12 +4,13 @@ import { ROSTER } from '@shared/characters/index.ts';
 import { createMatch, matchStage, step, type PlayerSetup } from '@shared/sim/match.ts';
 import type { Match, Rules, SimEvent } from '@shared/sim/types.ts';
 import { S } from '@shared/sim/types.ts';
-import { makeEnvironment, makeLightRig, setupRenderer } from '../render/lighting.ts';
+import { setupRenderer } from '../render/lighting.ts';
 import { Post, type Quality } from '../render/post.ts';
 import { InputManager, type Device } from '../input/InputManager.ts';
 import { CameraRig } from './CameraRig.ts';
 import { FighterView } from './FighterView.ts';
-import { StageView } from './StageView.ts';
+import { StageView } from '../stages/StageView.ts';
+import { ItemView } from '../fx/Items.ts';
 import { DebugView } from './DebugView.ts';
 import { Fx } from '../fx/Fx.ts';
 import { GameAudio } from '../audio/GameAudio.ts';
@@ -27,6 +28,7 @@ export class Game {
   readonly input: InputManager;
   post: Post | null;
   stageView: StageView;
+  items!: ItemView;
   readonly debug = new DebugView();
   fx!: Fx;
   sound: GameAudio;
@@ -45,21 +47,15 @@ export class Game {
     opts.players.forEach((p, i) => { if (p.device) this.input.devices[i] = p.device; });
     this.match = createMatch(opts.players, opts.rules, opts.seed ?? 1);
     this.renderer = setupRenderer(canvas);
-    this.scene.environment = makeEnvironment(this.renderer);
-    this.scene.environmentIntensity = 0.7;
-    this.scene.background = new THREE.Color(0x0b0a10);
-    this.scene.fog = new THREE.Fog(0x0b0a10, 40, 110);
-    const rig = makeLightRig({ area: 14, shadowSize: 2048 });
-    rig.key.position.set(6, 14, 10);
-    this.scene.add(rig.group);
     const stage = matchStage(this.match);
-    this.stageView = new StageView(stage);
+    this.cam = new CameraRig(stage);
+    this.stageView = new StageView(stage, this.renderer, this.cam, canvas.parentElement ?? undefined);
     this.scene.add(this.stageView.group);
     this.scene.add(this.debug.group);
     if (new URLSearchParams(location.search).has('hitbox')) this.debug.toggle(true);
     addEventListener('keydown', this.onKey);
-    this.cam = new CameraRig(stage);
     this.post = new URLSearchParams(location.search).has('nopost') ? null : new Post(this.renderer, this.scene, this.cam.cam, opts.quality ?? 'alta');
+    this.stageView.applyTo(this.scene, this.post);
     for (const f of this.match.fighters) {
       const v = new FighterView(f.slot, f.ci);
       this.views.push(v);
@@ -67,6 +63,8 @@ export class Game {
     }
     this.fx = new Fx(this.views, this.cam, this.post, stage, canvas.parentElement ?? undefined);
     this.scene.add(this.fx.group);
+    this.items = new ItemView(this.fx.particles);
+    this.scene.add(this.items.group);
     this.sound = new GameAudio(this.match);
     addEventListener('resize', this.resize);
     this.resize();
@@ -79,6 +77,7 @@ export class Game {
       v.teleport(this.match.fighters[i]);
       progress?.(++n / this.views.length, ROSTER[v.ci].name);
     }));
+    this.stageView.prewarm(this.cam.target);
     this.ready = true;
   }
 
@@ -90,7 +89,7 @@ export class Game {
     };
     this.raf = requestAnimationFrame(loop);
   }
-  stop() { cancelAnimationFrame(this.raf); removeEventListener('resize', this.resize); removeEventListener('keydown', this.onKey); this.input.dispose(); this.fx.dispose(); this.sound.dispose(); }
+  stop() { cancelAnimationFrame(this.raf); removeEventListener('resize', this.resize); removeEventListener('keydown', this.onKey); this.input.dispose(); this.fx.dispose(); this.sound.dispose(); this.stageView.dispose(); }
   private onKey = (e: KeyboardEvent) => { if (e.code === 'F2') { this.debug.toggle(); e.preventDefault(); } };
 
   readInputs(): number[] {
@@ -104,6 +103,7 @@ export class Game {
     for (const e of ev) if (e.k === 'respawn') this.views[e.v].teleport(this.match.fighters[e.v]);
     this.fx.onEvents(ev, this.match);
     this.sound.onEvents(ev, this.match);
+    this.stageView.onEvents(ev);
     this.sound.update(this.match);
     for (const cb of this.onEvents) cb(ev);
     return ev;
@@ -140,7 +140,6 @@ export class Game {
   render(dt: number, draw = true) {
     const alpha = this.paused ? 1 : this.acc / STEP;
     const m = this.match;
-    this.stageView.update(m.frame);
     const targets: { x: number; y: number }[] = [];
     for (const v of this.views) {
       const f = m.fighters[v.slot];
@@ -150,8 +149,10 @@ export class Game {
     }
     this.debug.update(m, matchStage(m));
     this.fx.update(dt, m, alpha);
+    this.items.update(m, dt, this.views);
     const size = this.renderer.getSize(new THREE.Vector2());
     this.cam.update(dt, targets, size.x / Math.max(1, size.y));
+    this.stageView.update(m.frame, dt * this.fx.timeScale, this.cam.target, m);
     if (!draw) return;
     if (this.post) this.post.render(dt);
     else this.renderer.render(this.scene, this.cam.cam);

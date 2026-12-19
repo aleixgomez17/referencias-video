@@ -31,6 +31,7 @@ export function newFighter(slot: number, ci: number, x: number, y: number, stock
     grabbing: -1, grabbedBy: -1, grabT: 0, mash: 0, floatT: 0,
     status: 0, statusT: 0, passive: [0, 0, 0, 0], aux: [0, 0, 0, 0], invis: 0, combo: 0, comboT: 0, lastHitBy: -1,
     pv: [0, 0, 0, 0, 0, 0, 0, 0], marks: [0, 0, 0, 0], spd: 1,
+    item: -1, hammer: 0, star: 0, coinT: 0, frags: 0,
     kos: 0, falls: 0, dealt: 0, taken: 0, hits: 0, parries: 0,
   };
 }
