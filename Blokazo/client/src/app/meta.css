@@ -108,9 +108,10 @@
 .mi.done { opacity: .7; }
 .mi.done > em { color: #6aff8a; }
 .mi-reset { position: absolute; left: 60px; top: 108px; margin: 0; color: #8d857d; font-size: 16px; }
-@media (max-width: 900px) {
+@media (max-width: 900px) and (min-height: 561px) {
   .co-grid { grid-template-columns: repeat(4, 80px); } .co-c { height: 92px; }
   .rv-grid { grid-template-columns: repeat(5, 17vw); } .rg { height: 140px; } .rg .pt { height: 104px; }
   .ld-r { width: 15vw; height: 160px; } .ld-r .pt { height: 104px; }
   .cap-info { display: none; }
 }
+html.short .ld-pick { top: 108px; } html.short .ld-sub { top: 74px; font-size: 16px; } html.short .ld-name b { font-size: 52px; }

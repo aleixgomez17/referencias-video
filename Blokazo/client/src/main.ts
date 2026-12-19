@@ -9,12 +9,23 @@ const params = new URLSearchParams(location.search);
 // the desktop UI is laid out for 1600×900 and scaled uniformly to the viewport; phones use the
 // dedicated narrow layout (app.css @media max-width 900px) at 1:1
 const uiScale = () => {
-  const w = innerWidth, h = innerHeight;
-  const z = w <= 900 ? 1 : Math.min(1.4, Math.max(0.6, Math.min(w / 1600, h / 900)));
-  document.documentElement.style.setProperty('--uiz', z.toFixed(3));
+  const w = innerWidth, h = innerHeight, root = document.documentElement;
+  // landscape phones: a compact variant of the desktop layout (html.short) with a shorter design height
+  const short = h < 560 && w > h;
+  const z = short ? Math.min(w / 1250, h / 600) : w <= 900 ? 1 : Math.min(1.4, Math.max(0.6, Math.min(w / 1600, h / 900)));
+  root.classList.toggle('short', short);
+  root.style.setProperty('--uiz', z.toFixed(3));
 };
 uiScale();
 addEventListener('resize', uiScale);
+// phones play in landscape: portrait shows a rotate prompt (CSS decides when)
+if (!params.has('gallery') && !params.has('c') && !params.has('pt')) {
+  const rot = document.createElement('div');
+  rot.className = 'rotate';
+  const es = (params.get('lang') ?? navigator.language ?? 'es').startsWith('es');
+  rot.innerHTML = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><rect x="20" y="6" width="24" height="44" rx="4"/><path d="M29 43h6"/><path d="M50 30a20 20 0 0 1-8 18" stroke-linecap="round"/><path d="M38 46l4 2 1-5" stroke-linecap="round"/></svg><b>${es ? 'Gira el dispositivo' : 'Rotate your device'}</b><span>${es ? 'BRINKFALL se juega en horizontal' : 'BRINKFALL is played in landscape'}</span>`;
+  document.body.appendChild(rot);
+}
 
 if (params.has('play')) {
   // quick fight: ?play&p1=volkan&p2=kometa&stage=forja&cpu2=5
@@ -30,6 +41,15 @@ if (params.has('play')) {
   (window as unknown as { __game: unknown }).__game = game;
   if (params.has('lockstep')) (window as unknown as { __audio: unknown }).__audio = (await import('./audio/engine.ts')).audio;
   await game.load();
+  if (params.has('hud')) {
+    // the in-match HUD on the direct route (gameplay captures)
+    await import('./app/app.css');
+    const { Hud } = await import('./ui/Hud.ts');
+    const hud = new Hud(app, game.match);
+    game.onEvents.push((ev) => hud.onEvents(ev, game.match));
+    const draw = game.render.bind(game);
+    game.render = (dt: number, d = true) => { draw(dt, d); hud.update(game.match); };
+  }
   if (params.has('lockstep')) {
     const inp = await import('@shared/sim/input.ts');
     (window as unknown as { __input: unknown }).__input = inp;

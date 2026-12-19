@@ -4,7 +4,7 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 
 **Modo de ejecución:** el usuario pidió ejecutar F1–F12 seguidas, sin paradas de aprobación, y escribirle solo al terminar el juego completo (resumen, cómo ejecutarlo, cómo desplegar el online, capturas y vídeo).
 
-**Fase actual: F12 (siguiente paso: smoke de todas las pantallas con Playwright (`tools/smoke.mjs`), vídeo de juego final, commit y mensaje final al usuario).**
+**Estado: F0–F12 completadas.** (Si se retoma: ver «Estado» al final.)
 
 ## F0 — Biblias + galería 3D ✅ (rehecha con arte heroico)
 - [x] Monorepo npm workspaces: `shared/` (datos + sim), `client/` (Vite + TS + Three.js), `server/` (stub).
@@ -107,7 +107,12 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 - [x] UI de escritorio diseñada a 1600×900 y escalada uniformemente (`--uiz`), móvil con su maquetación propia.
 - [x] Builds: `npm run build` (client/dist, servido por el servidor) y `npm run build:single` → `client/dist-single/index.html` (≈3 MB, todo incrustado: código, workers, fuentes y arte; funciona desde `file://`).
 
-## F12 — QA final
-- [ ] Pase de balance con bots enfrentados (matriz 20×20).
-- [ ] Pruebas Playwright de flujo completo y smoke en todas las pantallas; consola limpia.
-- [ ] Revisión final de arte/animación con vídeos.
+## F12 — QA final ✅
+- [x] Pase de balance con bots enfrentados (matriz 20×20, nivel 7, `tools/balance.mjs`): multiplicadores por personaje en `shared/src/sim/balance.ts`; dispersión de victorias de 81 %…22 % a 55 %…41 % (`docs/BALANCE.md`).
+- [x] Smoke de las 14 pantallas con Playwright (`tools/smoke.mjs`): consola limpia; flujo online navegador ↔ `netbot` verificado (rollback, indicador de red, desincronía provocada reparada por el servidor); repeticiones (resultado → lista → visor → cámara libre); build de un solo HTML abierto desde `file://`; servidor de producción sirviendo `client/dist`.
+- [x] Revisión final con capturas y vídeo de juego (4 CPU nivel 9, skins Legendario/Mítico, objetos): `tools/capture.mjs`.
+- [x] Móvil: en vertical se pide girar el dispositivo; en horizontal (`html.short`) la maquetación de escritorio compacta con controles táctiles (smoke `--landscape` de las 14 pantallas).
+- [x] Arreglos de QA: zoom de UI para 1280×720, lienzo 3D sin zoom, HUD de repeticiones por encima de la barra, modos traducidos en la lista de repeticiones, objetos fuera del multiplicador de equilibrio, servidor y cliente con la misma huella de simulación.
+
+## Estado
+Juego completo (F0–F12). Ideas futuras: más escenarios y personajes con los mismos datos, emparejamiento por región, espectadores online, ranking.

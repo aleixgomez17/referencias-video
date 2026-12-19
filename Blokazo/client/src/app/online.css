@@ -92,7 +92,7 @@ html.cb .ol-card:nth-child(1) { --pc: #e69f00; } html.cb .ol-card:nth-child(2) {
 .replay-view.nohud .hud, .replay-view.nohud .rv-bar { opacity: 0; transition: opacity .3s; }
 .replay-view.nohud .rv-bar:hover { opacity: 1; }
 .replay-view.paused::after { content: 'II'; position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font: 600 90px var(--display); color: #fff8; pointer-events: none; z-index: 6; }
-@media (max-width: 900px) {
+@media (max-width: 900px) and (min-height: 561px) {
   .ol-room { width: 230px; } .ol-codebig { font-size: 52px; }
   .ol-cards, .ol-grid, .ol-pick { left: 300px; } .ol-cards { grid-template-columns: repeat(2, 1fr); } .ol-card { height: 110px; } .ol-card .pt { width: 70px; height: 90px; }
   .ol-grid { top: 370px; grid-template-columns: repeat(10, 40px); } .ol-c { width: 40px; height: 44px; } .ol-pick { top: 470px; }

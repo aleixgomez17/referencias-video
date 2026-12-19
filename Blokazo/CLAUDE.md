@@ -46,7 +46,9 @@ Blokazo/
 | `npm run dev` | Vite en http://localhost:5173 |
 | `npm run typecheck` | `tsc` de shared, client y server |
 | `npm test` | Vitest |
-| `npm run build` | build de producción del cliente |
+| `npm run build` | build de producción del cliente (`client/dist`) |
+| `npm run build:single` | el juego en un único HTML (`client/dist-single/index.html`) |
+| `npm start` | build + servidor (juego y online en :2567) · `Dockerfile` para desplegar |
 | `npm run docs` | regenera el plantel del GDD desde los datos |
 | `npm run shots -- artifacts/x --grid [--video] [--chars=a,b]` | capturas/vídeo de la galería (con dev en marcha) |
 | `node tools/snap.mjs out.png "?c=volkan&still&cam=bust"` | captura de una URL (`--ready=__app` para el juego) |
@@ -54,6 +56,9 @@ Blokazo/
 | `npm run server` | servidor online en :2567 (`/ws`, `/health`); sirve `client/dist` si existe |
 | `node --experimental-strip-types tools/netbot.mjs` | rival CPU por red (partida rápida o `--code=`) |
 | `node tools/gen-art.mjs [--only=pt\|stage]` | regenera retratos y miniaturas (con `npm run dev` en marcha) |
+| `node tools/smoke.mjs [dir] [--mobile]` | smoke de las 14 pantallas (falla si hay errores de consola) |
+| `node --experimental-strip-types tools/balance.mjs --n=12 [--tune=K]` | matriz 20×20 de bots → `docs/BALANCE.md` (`--tune` reescribe `shared/src/sim/balance.ts`) |
+| `node tools/capture.mjs out.mp4 "?play&…" script.json` | vídeo de juego determinista (lockstep) |
 
 Juego (por defecto): `?screen=menu|select|stage|versus|settings|modes|capsules|collection|missions|tourney|online|replays|replay`, `p1..p4=<id>`, `cpuN=<nivel>`, `skinN`, `stage`, `items`, `stocks`, `time`, `open` (selección abierta), `allskins`, `lang=es|en`, `server=wss://…/ws`. `?play&p1=…&p2=…&cpu2=…` combate directo (+`lockstep` para capturas). `?pt=<id>` retrato.
 Galería: `?gallery` / `?c=<id>`, `view=grid&chars=a,b` (fila), `still`, `a=<yaw>`, `cam=full|bust|face|faceside`, `pose=bind`, `skin=n`, `mood=ira|dolor|victoria`, `outline=0`, `nopost`, `ui=0`, `dpr=`.
@@ -68,6 +73,9 @@ Tiempo de horneado en Node: `cd client && npx vite-node <script>` importando `ba
 - **Consola**: SwiftShader escribe `GPU stall due to ReadPixels` para cualquier página WebGL: es ruido del entorno (se filtra). Cualquier otro aviso/error es un bug.
 - **SwiftShader es muy lento** (1 fotograma tarda segundos a 1600×900): en flujos en vivo avanzar la partida con `eval` → `__app.current.p.game.advance(n)`; viewport pequeño para pruebas online. El ping medido en el navegador sale inflado por eso.
 - **HMR de Vite**: editar un archivo importado por la página recarga la captura en curso; no editar mientras corren capturas o gen-art.
+- **Huella de simulación** (`shared/simhash.mjs`): Vite la calcula al arrancar y el servidor al iniciarse; si cambias `shared/src/sim` o `characters`, reinicia ambos o el servidor rechazará al cliente («Versión distinta»).
+- **Equilibrio**: `shared/src/sim/balance.ts` (multiplicadores atk/def por personaje; los objetos no los usan). Tras cambiar movesets, repetir `tools/balance.mjs`.
+- **UI**: diseñada a 1600×900 y escalada con `--uiz` (`main.ts`); el lienzo 3D (`.match-host`) anula ese zoom.
 - **Playwright** global: en ESM con `createRequire`, en `.cjs` con `NODE_PATH=$(npm root -g)`. Chromium con `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`. No lanzar más de 2 navegadores a la vez. La herramienta Read cachea imágenes por ruta: usar nombres nuevos en cada captura.
 - **Git**: rama `claude/determined-euler-tgjvj0`; commit al final de cada fase; no crear PR salvo petición. `artifacts/` está en `.gitignore`.
 - Idioma del juego y de los docs: español (inglés como segundo idioma en F8).

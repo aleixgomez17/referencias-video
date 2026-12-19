@@ -631,7 +631,7 @@ export class App {
       if (!id) return;
       const x = s.slots[i];
       x.kind = q.has(`cpu${i + 1}`) ? 'cpu' : i === 0 || q.has(`hmn${i + 1}`) ? 'hmn' : 'cpu';
-      x.id = id; x.locked = true; x.skin = Number(q.get(`skin${i + 1}`) ?? 0); x.level = Number(q.get(`cpu${i + 1}`) ?? 5); x.src = x.kind === 'hmn' ? i : -1;
+      x.id = id; x.locked = true; x.skin = Number(q.get(`skin${i + 1}`) ?? 0); x.level = Number(q.get(`cpu${i + 1}`) ?? 5); x.src = x.kind === 'hmn' ? (i === 0 && isTouchDevice() ? -1 : i) : -1;
     });
     if (q.get('stage')) s.stage = q.get('stage')!;
     if (q.has('items')) s.rules.items = Number(q.get('items'));

@@ -187,7 +187,7 @@ button.opt { display: block; text-align: center; font: 500 24px var(--display); 
 .hud-card .hc-body { position: relative; margin-left: -10px; padding: 0 16px 2px 20px; min-width: 140px; background: linear-gradient(90deg, rgba(8, 7, 10, .86), rgba(8, 7, 10, .55) 80%, transparent);
   clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
 .hc-tag { position: absolute; right: 10px; top: 4px; font: 600 15px var(--display); color: var(--pc); letter-spacing: 1px; }
-.hc-name { font: 500 17px/1 var(--display); letter-spacing: 2px; text-transform: uppercase; color: #ddd; padding-top: 6px; }
+.hc-name { font: 500 17px/1 var(--display); letter-spacing: 2px; text-transform: uppercase; color: #ddd; padding: 6px 54px 0 0; white-space: nowrap; }
 .hc-dmg { display: flex; align-items: baseline; font-family: 'Arial Black', Impact, var(--display); color: var(--dmg); line-height: .9; transition: color .2s;
   text-shadow: 0 3px 0 #000, 0 0 2px #000, 0 0 16px color-mix(in srgb, var(--dmg) 40%, transparent); }
 .hc-dmg b { font-size: 50px; font-weight: 900; letter-spacing: -1px; }
@@ -286,7 +286,7 @@ html.big .hint { font-size: 18px; }
 html.hc .hud-card .hc-body { background: #000; }
 html.hc .hc-dmg { text-shadow: 0 0 0 #000, 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; }
 html.hc .mm-item, html.hc .opt { background: #000; }
-@media (max-width: 900px) {
+@media (max-width: 900px) and (min-height: 561px) {
   .sel-grid { grid-template-columns: repeat(7, 1fr); top: 64px; }
   .sel-c.rnd { grid-column: auto; grid-row: auto; aspect-ratio: 1 / 1.08; }
   .sel-info { display: none; }
@@ -296,3 +296,30 @@ html.hc .mm-item, html.hc .opt { background: #000; }
   .mm-item b { font-size: 28px; }
   .hud-card { min-width: 150px; height: 70px; } .hud-card .hc-pt { width: 60px; height: 60px; } .hc-dmg b { font-size: 36px; }
 }
+
+/* ---------------------------------------------------------------- phones */
+.rotate { display: none; position: fixed; inset: 0; z-index: 100; background: radial-gradient(circle at 50% 40%, #1d1418, #060508); color: #fff;
+  flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; font-family: var(--body); }
+.rotate svg { width: 96px; color: var(--accent, #ff7a2a); animation: rot-hint 2.2s ease-in-out infinite; }
+.rotate b { font: 600 28px var(--display); letter-spacing: 3px; text-transform: uppercase; }
+.rotate span { color: #a89f96; font-size: 16px; }
+@keyframes rot-hint { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) and (pointer: coarse) { .rotate { display: flex; } }
+/* landscape phones: compact desktop layout (html.short, ~1250×600 design space) */
+html.short .mm-list { top: 120px; gap: 4px; }
+html.short .mm-item { padding: 7px 18px 6px 22px; }
+html.short .mm-item b { font-size: 34px; }
+html.short .mm-feat b { font-size: 56px; }
+html.short .mm-feat { bottom: 70px; }
+html.short .sel-head { padding: 10px 24px; }
+html.short .sel-head h1 { font-size: 36px; }
+html.short .sel-grid { top: 58px; width: min(1180px, 96vw / var(--uiz, 1)); gap: 4px; }
+html.short .sel-c { aspect-ratio: 1 / .86; }
+html.short .sel-c b { font-size: 15px; padding-top: 8px; }
+html.short .sel-info { display: none; }
+html.short .sel-slots { bottom: 30px; grid-template-columns: repeat(4, minmax(180px, 260px)); }
+html.short .slot { height: 96px; padding-left: 84px; } html.short .slot .sl-pt { width: 78px; }
+html.short .sel-ready { bottom: 132px; } html.short .sel-ready span { font-size: 46px; }
+html.short .hint { padding: 6px 20px; font-size: 13px; }
+html.short .scr-title { top: 20px; font-size: 46px; }
+html.short .st-prev { top: 70px; height: calc(100vh / var(--uiz, 1) - 70px - 250px); }
