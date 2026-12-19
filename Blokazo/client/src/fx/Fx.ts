@@ -12,6 +12,9 @@ import type { CameraRig } from '../game/CameraRig.ts';
 import type { Post } from '../render/post.ts';
 import { Particles, type PSpawn } from './Particles.ts';
 import { Trail } from './Trail.ts';
+import { ProjectileView } from './Projectiles.ts';
+import { MK } from '@shared/sim/specials.ts';
+import { MV } from '@shared/sim/fighter.ts';
 
 export const PLAYER_COLORS = [0xff4a3a, 0x3a8cff, 0xffc02a, 0x3ae07a];
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -50,6 +53,9 @@ void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 2.2); float band = 0.5 + 0.5 
 export class Fx {
   readonly group = new THREE.Group();
   readonly particles = new Particles(4096);
+  readonly projectiles: ProjectileView;
+  private host: HTMLElement | null = null;
+  private sup: { el: HTMLDivElement; t: number; a: number; v: number; phase: number } | null = null;
   private per: PerFighter[] = [];
   private ca = 0;
   private overlay: HTMLDivElement | null = null;
@@ -60,6 +66,9 @@ export class Fx {
 
   constructor(readonly views: FighterView[], readonly cam: CameraRig, readonly post: Post | null, readonly stage: StageGeo, host?: HTMLElement) {
     this.group.add(this.particles.group);
+    this.projectiles = new ProjectileView(this.particles);
+    this.group.add(this.projectiles.group);
+    this.host = host ?? null;
     for (const v of views) {
       const c = ROSTER[v.ci];
       const trail = new Trail(c.trail);
@@ -78,10 +87,11 @@ export class Fx {
     }
   }
 
-  dispose() { this.overlay?.remove(); }
+  dispose() { this.overlay?.remove(); this.sup?.el.remove(); this.projectiles.dispose(); }
 
   // ---------------------------------------------------------------- events
   onEvents(evs: SimEvent[], m: Match) {
+    this.projectiles.capture(m);
     for (const e of evs) {
       switch (e.k) {
         case 'hit': this.hit(e, m); break;
@@ -96,6 +106,8 @@ export class Fx {
         case 'ledge': this.sparkle(e.x, e.y, 4, 0xffffff); break;
         case 'respawn': { const f = m.fighters[e.v]; this.ring(f.x, f.y, PLAYER_COLORS[e.v % 4], 0.5, 3, 0.5, 2.5); this.sparkle(f.x, f.y + 1, 20, PLAYER_COLORS[e.v % 4]); break; }
         case 'end': this.slowmo(1.6, 0.18); break;
+        case 'fx': this.special(e, m); break;
+        case 'super': this.superEvent(e, m); break;
         default: break;
       }
     }
@@ -165,7 +177,9 @@ export class Fx {
   }
 
   // ---------------------------------------------------------------- per-frame
-  update(dt: number, m: Match) {
+  update(dt: number, m: Match, alpha = 1) {
+    this.projectiles.update(dt, alpha, m);
+    this.superUpdate(dt, m);
     // slow motion bookkeeping (real time)
     this.timeScale = 1;
     for (const s of this.slow) { s.t -= dt; if (s.t > 0) this.timeScale = Math.min(this.timeScale, s.scale); }
@@ -180,7 +194,12 @@ export class Fx {
       const charging = f.st === S.ATTACK && f.charge > 0 && f.mf === Math.max(0, moveDef(f, f.move).startup - 3);
       if (charging) { fl = Math.max(fl, 0.1 + 0.08 * Math.sin(time * 30)); flc = _tc.setHex(p.color); }
       if (f.inv > 0 && f.st !== S.ENTRANCE && Math.floor(time * 12) % 2 === 0) { fl = Math.max(fl, 0.35); flc = _tc.setHex(0xffffff); }
+      // statuses
+      const st = this.statusLook(f, time, dt, v.holder.position);
+      if (st && st[1] > fl) { fl = st[1]; flc = _tc.setHex(st[0]); }
       v.model.flash(flc, fl);
+      // invisibility (Prisma's vanish, Umbra's shadows, smoke clouds)
+      v.model.setOpacity(f.invis > 0 ? 0.16 + 0.06 * Math.sin(time * 9) : 1);
       // shield bubble
       const showSh = (f.st === S.SHIELD || (f.st === S.SHIELDDROP && f.t < 3)) && f.hitlag >= 0;
       p.shield.visible = showSh;
@@ -319,6 +338,125 @@ export class Fx {
       }
     }
   }
+  // ---------------------------------------------------------------- specials
+  private special(e: Extract<SimEvent, { k: 'fx' }>, m: Match) {
+    const pf = this.per[e.v], col = pf?.color ?? 0xffffff;
+    const f = m.fighters[e.v];
+    switch (e.name) {
+      case 'boom': {
+        const r = e.r ?? 1;
+        this.particles.spawn({ x: e.x, y: e.y, z: 0.6, color: 0xffffff, hdr: 4, size: r * 1.6, life: 0.1, kind: 4, grow: 1.4 });
+        this.particles.spawn({ x: e.x, y: e.y, z: 0.4, color: 0xff8a30, hdr: 3, size: r * 2.4, life: 0.25, kind: 1, grow: 1.5 });
+        this.burst(e.x, e.y, 0.5, 90, 26 + Math.round(r * 10), 0xffb040, 9 + r * 4, 3, 0.35);
+        this.ring(e.x, e.y, col, 0.3, r * 2.2, 0.3, 3);
+        for (let i = 0; i < 10; i++) this.particles.spawn({ x: e.x + rnd(-r, r) * 0.5, y: e.y + rnd(-r, r) * 0.4, z: rnd(-0.2, 0.6), vx: rnd(-2, 2), vy: rnd(0.5, 2.5), color: 0x2a2430, size: rnd(0.4, 0.8) * r, grow: 2, life: rnd(0.6, 1.1), kind: 2, alpha: 0.6, drag: 2 });
+        this.cam.shake(0.18 + r * 0.12); this.pulseCA(0.4);
+        break;
+      }
+      case 'teleport': {
+        const x2 = e.x2 ?? e.x, y2 = e.y2 ?? e.y, h = f ? phys(f.ci).h * 0.5 : 1;
+        this.sparkle(e.x, e.y + h, 14, col); this.sparkle(x2, y2 + h, 18, col);
+        this.ring(x2, y2 + h, col, 0.3, 2.2, 0.25, 3);
+        const n = 14;
+        for (let i = 0; i <= n; i++) { const k = i / n; this.particles.spawn({ x: e.x + (x2 - e.x) * k, y: e.y + h + (y2 - e.y) * k, z: 0.4, color: col, hdr: 3, size: 0.25 * (1 - k * 0.5), life: 0.25 + k * 0.1, kind: 1 }); }
+        break;
+      }
+      case 'reflect': this.ring(e.x, e.y, 0xbfe8ff, 0.3, 2.4, 0.22, 3.5); this.burst(e.x, e.y, 0.5, 0, 14, 0xbfe8ff, 9, 3, 0.2); this.pulseCA(0.5); break;
+      case 'block': this.burst(e.x, e.y, 0.5, 0, 8, 0xffe8b0, 6, 2.5, 0.18); this.ring(e.x, e.y, 0xffffff, 0.2, 1.2, 0.15, 2); break;
+      case 'counter':
+        this.particles.spawn({ x: e.x, y: e.y, z: 0.6, color: 0xffffff, hdr: 5, size: 2.2, life: 0.2, kind: 4, grow: 1.3 });
+        this.ring(e.x, e.y, col, 0.4, 3.6, 0.3, 3.5); this.flashScreen(0.2); this.pulseCA(1); this.slowmo(0.3, 0.25); break;
+      case 'freeze':
+        for (let i = 0; i < 22; i++) { const a = rnd(0, Math.PI * 2), s = rnd(2, 7); this.particles.spawn({ x: e.x, y: e.y + 1, z: 0.5, vx: Math.cos(a) * s, vy: Math.sin(a) * s + 2, color: 0xcff4ff, hdr: 2.6, size: rnd(0.1, 0.22), life: rnd(0.4, 0.8), kind: 3, g: 10, spin: rnd(-8, 8) }); }
+        this.ring(e.x, e.y + 1, 0x9adfff, 0.3, 2.6, 0.3, 3); break;
+      case 'heal': for (let i = 0; i < 18; i++) this.particles.spawn({ x: e.x + rnd(-0.6, 0.6), y: e.y + rnd(-0.8, 0.8), z: 0.5, vy: rnd(1, 3), color: 0x8aff9a, hdr: 2.5, size: rnd(0.1, 0.2), life: rnd(0.5, 0.9), kind: 4 }); break;
+      case 'glitch': case 'glitch-ready':
+        for (let i = 0; i < (e.name === 'glitch' ? 30 : 10); i++) this.particles.spawn({ x: e.x + rnd(-0.6, 0.6), y: e.y + rnd(-0.2, 1.6), z: 0.5, vx: rnd(-4, 4), vy: rnd(-1, 3), color: i % 2 ? 0xff2bd6 : 0x2bf0ff, hdr: 3, size: rnd(0.08, 0.2), life: rnd(0.2, 0.45), kind: 3, drag: 5 });
+        if (e.name === 'glitch') { this.pulseCA(1.6); this.cam.shake(0.15); }
+        break;
+      case 'overheat': for (let i = 0; i < 26; i++) this.particles.spawn({ x: e.x + rnd(-0.6, 0.6), y: e.y + rnd(0, 2.2), z: 0.4, vy: rnd(1, 4), color: i % 2 ? 0xff5a12 : 0xffb02e, hdr: 3, size: rnd(0.1, 0.25), life: rnd(0.5, 1), kind: 1, g: -2 }); this.cam.shake(0.2); break;
+      case 'note': this.particles.spawn({ x: e.x, y: e.y + 2.2, z: 0.5, vy: 1.2, color: 0xffd84a, hdr: 3, size: 0.35, life: 0.6, kind: 4, spin: 3 }); this.ring(e.x, e.y + 1, 0xffd84a, 0.3, 1.6, 0.25, 2); break;
+      case 'tempo': for (let i = 0; i < 3; i++) this.ring(e.x, e.y, col, 0.3 + i * 0.4, 2.5 + i, 0.3 + i * 0.1, 2.5); break;
+      case 'spring': case 'pulse': this.ring(e.x, e.y + 0.1, col, 0.3, 1.8, 0.22, 2.5); this.dust(e.x, e.y, 6, 0.8); break;
+      case 'vanish': for (let i = 0; i < 24; i++) this.particles.spawn({ x: e.x + rnd(-0.5, 0.5), y: e.y + rnd(-0.8, 0.8), z: 0.5, vx: rnd(-2, 2), vy: rnd(0, 3), color: [0xff6ad5, 0x6ad5ff, 0xffe06a, 0x8aff8a][i % 4], hdr: 2.6, size: rnd(0.06, 0.12), life: rnd(0.4, 0.8), kind: 3, g: 4, spin: rnd(-9, 9) }); break;
+      case 'checkpoint': case 'distill': this.ring(e.x, e.y + 0.05, col, 0.2, 1.6, 0.35, 3); this.sparkle(e.x, e.y + 1, 10, col); break;
+    }
+  }
+
+  private statusLook(f: Fighter, time: number, dt: number, at: THREE.Vector3): [number, number] | null {
+    const h = phys(f.ci).h;
+    let out: [number, number] | null = null;
+    const chance = (r: number) => Math.random() < dt * r;
+    if (f.st === S.FROZEN) {
+      if (f.status === 1) { out = [0x9adfff, 0.55]; if (chance(10)) this.particles.spawn({ x: at.x + rnd(-0.5, 0.5), y: at.y + rnd(0, h), z: 0.6, color: 0xe0f8ff, hdr: 3, size: rnd(0.08, 0.16), life: 0.5, kind: 4 }); }
+      else if (f.status === 4) out = [0x101018, 0.45];
+      else { out = [0xfff06a, 0.25 + 0.15 * Math.sin(time * 30)]; if (chance(14)) this.particles.spawn({ x: at.x + rnd(-0.4, 0.4), y: at.y + h * 1.05, z: 0.5, vx: rnd(-1, 1), color: 0xfff06a, hdr: 3, size: 0.12, life: 0.3, kind: 4 }); }
+    } else if (f.st === S.SLEEP) {
+      if (chance(2.5)) this.particles.spawn({ x: at.x + 0.3, y: at.y + h * 1.02, z: 0.5, vx: 0.5, vy: 0.8, color: 0xc8b8ff, hdr: 2, size: 0.22, grow: 1.6, life: 1.2, kind: 5 });
+      out = [0x8070c0, 0.15];
+    }
+    if (f.marks[MK.POISON] > 0) { const k = 0.18 + 0.12 * Math.sin(time * 8); if (!out || k > out[1]) out = [0x6aff3a, k]; if (chance(8)) this.particles.spawn({ x: at.x + rnd(-0.4, 0.4), y: at.y + rnd(0.2, h), z: 0.5, vy: 0.8, color: 0x7aff4a, hdr: 2, size: 0.1, life: 0.6, kind: 1 }); }
+    if (f.marks[MK.INK] > 0) { if (!out || out[1] < 0.3) out = [0x150a26, 0.32]; if (chance(5)) this.particles.spawn({ x: at.x + rnd(-0.4, 0.4), y: at.y + rnd(0.1, h * 0.7), z: 0.5, vy: -1.5, color: 0x1a1030, size: 0.12, life: 0.5, kind: 1, alpha: 0.8 }); }
+    if (f.marks[MK.SLOW] > 0) { if (!out || out[1] < 0.25) out = [0x3aaa5a, 0.28]; }
+    if (f.marks[MK.FROST] > 0 && chance(3 * f.marks[MK.FROST])) this.particles.spawn({ x: at.x + rnd(-0.4, 0.4), y: at.y + rnd(0.2, h), z: 0.6, color: 0xcff4ff, hdr: 2.5, size: 0.08, life: 0.4, kind: 4 });
+    return out;
+  }
+
+  // ---------------------------------------------------------------- super cinematic
+  private superEvent(e: Extract<SimEvent, { k: 'super' }>, m: Match) {
+    const f = m.fighters[e.v], c = ROSTER[f.ci];
+    if (e.phase === 0) {
+      this.sup?.el.remove();
+      const el = document.createElement('div');
+      el.className = 'super-cine';
+      const col = '#' + new THREE.Color(c.trail).getHexString();
+      el.style.setProperty('--sc', col);
+      el.innerHTML = `<div class="sc-bar top"></div><div class="sc-bar bot"></div><div class="sc-vig"></div>
+        <div class="sc-banner"><div class="sc-who">${c.name}</div><div class="sc-name">${c.moves.super.name}</div></div>`;
+      this.host?.appendChild(el);
+      this.sup = { el, t: 0, a: e.v, v: f.passive[3] - 1, phase: 0 };
+      this.flashScreen(0.5); this.pulseCA(1.2);
+    } else {
+      const v = this.sup ? m.fighters[this.sup.v] : null;
+      if (this.sup) { this.sup.el.classList.add('out'); const el = this.sup.el; setTimeout(() => el.remove(), 700); this.sup = null; }
+      if (v) {
+        const x = v.x, y = v.y + phys(v.ci).h * 0.5, col = this.per[e.v]?.color ?? 0xffffff;
+        this.particles.spawn({ x, y, z: 0.6, color: 0xffffff, hdr: 3.5, size: 2.2, life: 0.14, kind: 4, grow: 1.5 });
+        for (let i = 0; i < 3; i++) this.ring(x, y, i ? col : 0xffffff, 0.4, 5 + i * 2.5, 0.35 + i * 0.12, 4);
+        this.burst(x, y, 0.5, 0, 60, col, 22, 3, 0.45);
+        this.elemental(this.per[e.v]?.elem ?? 'void', x, y, 0.5, 0, 1, col);
+        this.elemental(this.per[e.v]?.elem ?? 'void', x, y, 0.5, 180, 1, col);
+        this.cam.shake(1.2); this.pulseCA(1.6); this.flashScreen(0.3); this.slowmo(0.9, 0.2);
+        this.cam.punch = 1; this.cam.punchAt.set(x, y, 0);
+      }
+    }
+  }
+  private superUpdate(dt: number, m: Match) {
+    const s = this.sup;
+    if (!s) return;
+    s.t += dt;
+    const a = m.fighters[s.a], v = m.fighters[s.v];
+    if (!a) return;
+    const total = 110 / 60;
+    const focus = s.t < total * 0.42 || !v ? a : v;
+    const ph = phys(focus.ci);
+    this.cam.punch = Math.max(this.cam.punch, 0.95);
+    this.cam.punchAt.set(focus.x, focus.y + ph.h * 0.55, 0);
+    const pa = this.per[s.a];
+    const el = pa?.elem ?? 'void', col = pa?.color ?? 0xffffff;
+    // gathering power around the attacker, then the element storm engulfs the victim
+    if (s.t < total * 0.42) {
+      const hA = phys(a.ci).h;
+      for (let i = 0; i < 3; i++) { const ang = rnd(0, Math.PI * 2), r = rnd(1.2, 2.4); this.particles.spawn({ x: a.x + Math.cos(ang) * r, y: a.y + hA * 0.55 + Math.sin(ang) * r, z: 0.6, vx: -Math.cos(ang) * r * 3.5, vy: -Math.sin(ang) * r * 3.5, color: col, hdr: 3.5, size: 0.1, life: 0.28, kind: 0, stretch: 0.06 }); }
+      if (Math.random() < dt * 8) this.ring(a.x, a.y + hA * 0.55, col, 2.4, 0.4, 0.3, 2.5);
+    } else if (v) {
+      const hv = phys(v.ci).h;
+      if (Math.random() < dt * 14) this.elemental(el, v.x + rnd(-1, 1), v.y + hv * 0.5 + rnd(-0.6, 0.6), 0.6, rnd(0, 360), 0.8, col);
+      if (Math.random() < dt * 6) { this.ring(v.x, v.y + hv * 0.5, col, 0.3, rnd(2, 4), 0.25, 3); this.cam.shake(0.25); }
+    }
+    void MV;
+  }
+
   pulseCA(a: number) { this.ca = Math.min(2, Math.max(this.ca, a)); }
   flashScreen(a: number) { this.flashA = Math.max(this.flashA, a); }
   slowmo(seconds: number, scale: number) { this.slow.push({ t: seconds, scale }); }

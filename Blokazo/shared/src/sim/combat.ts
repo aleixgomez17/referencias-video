@@ -5,7 +5,9 @@ import { airDrift, B_ATK, B_GRAB, B_JUMP, B_SPEC, breakShield, isAir, MV, type C
 import { BTN, has, stickX, stickY } from './input.ts';
 import { phys } from './phys.ts';
 import { TUNE } from './tuning.ts';
-import { S, type Fighter, type Match, type Projectile } from './types.ts';
+import { S, type Fighter, type Match } from './types.ts';
+import { afterHit, armorHolds, blocksProjectile, dmgMul, kbMul, landLagMul, negateHit, onCounter, onGrabbed, onMoveStart, onParry, parryWindow } from './hooks.ts';
+import { applyReflectors, applyStatus, behOf, poseActive, endsHelpless, explode, hitFragile, meleeExtra, onSpecialStart, PDEFS, potionStatus, stepSpecial, tetherBoxes, type Status } from './specials.ts';
 
 export const MOVES_SMASH = new Set([MV.fsmash, MV.usmash, MV.dsmash]);
 export const MOVES_AIR = new Set([MV.nair, MV.fair, MV.bair, MV.uair, MV.dair]);
@@ -43,6 +45,8 @@ export function moveDef(f: Fighter, move: number): MoveDesign {
 }
 export const hasTag = (d: MoveDesign, t: string) => !!d.tags?.includes(t);
 export const totalFrames = (d: MoveDesign) => d.startup + d.active + d.endlag;
+/** real length of a move for this fighter (summons use a short pose, see poseActive) */
+export const moveLength = (f: Fighter, move: number) => { const d = moveDef(f, move); return d.startup + poseActive(f.ci, move) + d.endlag; };
 
 /** World-space hitboxes of a fighter on the current frame (empty if none active). Used by the sim and the training view. */
 export function activeHitboxes(f: Fighter): { x: number; y: number; r: number; grab: boolean }[] {
@@ -50,8 +54,12 @@ export function activeHitboxes(f: Fighter): { x: number; y: number; r: number; g
   const d = moveDef(f, f.move);
   const a = f.mf - d.startup;
   if (a < 0 || a >= d.active) return [];
-  if (hasTag(d, 'projectile') && (f.move === MV.nspec || f.move === MV.sspec)) return [];
-  if (hasTag(d, 'counter') && f.move === MV.dspec) return [];
+  const b = behOf(f, f.move);
+  if (b) {
+    if (b.k === 'shoot' || b.k === 'potion' || b.k === 'orbitShot' || b.k === 'util' || b.k === 'reflect' || b.k === 'counter') return [];
+    if ((b.k === 'teleport' || b.k === 'rec') && d.dmg <= 0) return [];
+    if (b.k === 'tether') return tetherBoxes(f) ?? [];
+  }
   const p = phys(f.ci);
   const sx = p.h * p.reach, sy = p.h;
   const out: { x: number; y: number; r: number; grab: boolean }[] = [];
@@ -90,12 +98,14 @@ export function startMove(f: Fighter, move: number, ctx: Ctx) {
   if (move === MV.jab1) f.jab = 1;
   ctx.ev.push({ k: 'move', v: f.slot, move });
   if (hasTag(d, 'armor')) f.armor = d.startup + d.active;
+  onMoveStart(f);
+  onSpecialStart(f, ctx);
 }
 
 function landDuringMove(f: Fighter, ctx: Ctx) {
   const d = moveDef(f, f.move);
   let lag = 4;
-  if (MOVES_AIR.has(f.move)) lag = d.ll ?? 8;
+  if (MOVES_AIR.has(f.move)) lag = Math.round((d.ll ?? 8) * landLagMul(f));
   else if (f.move === MV.uspec) lag = 12;
   else if (f.move >= MV.nspec && f.move <= MV.dspec) lag = 8;
   else if (f.move === MV.super) return; // supers keep running on landing
@@ -106,8 +116,9 @@ function landDuringMove(f: Fighter, ctx: Ctx) {
 function endMove(f: Fighter, m: Match) {
   const wasUp = f.move === MV.uspec, wasSuper = f.move === MV.super;
   if (wasSuper && f.hitCount === 0) f.meter = 50; // whiffed super: keep half the bar
+  const helpless = wasUp && endsHelpless(f, f.move);
   f.move = -1; f.armor = 0; f.t = 0; f.aux[1] = 0;
-  if (isAir(f)) f.st = wasUp ? S.HELPLESS : S.AIR;
+  if (isAir(f)) f.st = helpless ? S.HELPLESS : S.AIR;
   else f.st = S.IDLE;
   void m;
 }
@@ -117,7 +128,7 @@ export function stepMove(f: Fighter, inp: number, ctx: Ctx) {
   if (f.st !== S.ATTACK || f.hitlag > 0) return;
   const p = phys(f.ci);
   const d = moveDef(f, f.move);
-  const tot = totalFrames(d);
+  const tot = moveLength(f, f.move);
   const x = stickX(inp);
   // smash charge: hold the attack button just before the hit
   if (MOVES_SMASH.has(f.move) && f.mf === Math.max(0, d.startup - 3) && f.charge < 60 && (has(inp, BTN.ATTACK) || has(inp, BTN.SMASH))) { f.charge++; f.vx = approach(f.vx, 0, p.traction); return; }
@@ -125,10 +136,11 @@ export function stepMove(f: Fighter, inp: number, ctx: Ctx) {
   if ((f.move === MV.jab1 || f.move === MV.jab2) && f.mf > d.startup + d.active && f.buf[B_ATK] > 0 && !isAir(f)) {
     f.buf[B_ATK] = 0; startMove(f, f.move + 1, ctx); return;
   }
-  // generic motion per move family
+  // generic motion per move family (specials with a behaviour drive their own motion)
   const air = isAir(f);
   const mid = MOVE_IDS[f.move];
-  if (air) {
+  if (stepSpecial(f, inp, ctx)) { /* handled */ }
+  else if (air) {
     if (MOVES_AIR.has(f.move) || f.move === MV.super) airDrift(f, x, p, 1);
     if (f.move === MV.uspec) {
       if (f.mf < d.startup) { f.vy = Math.max(f.vy, -0.02); f.vx *= 0.9; }
@@ -145,23 +157,11 @@ export function stepMove(f: Fighter, inp: number, ctx: Ctx) {
     else if (f.move === MV.uspec && f.mf === d.startup) { f.gnd = -1; f.vy = p.jumpV * 1.15; f.vx = x * p.air * 0.8; f.uspecUsed = 1; }
     else f.vx = approach(f.vx, 0, p.traction * 1.2);
   }
-  // projectiles
-  if (hasTag(d, 'projectile') && (f.move === MV.nspec || f.move === MV.sspec) && f.mf === d.startup) spawnProjectile(f, d, ctx.m);
   // multihit: refresh victims every 4 frames during the active window
   if (hasTag(d, 'multihit') && f.mf > d.startup && (f.mf - d.startup) % 4 === 0) f.hitMask = 0;
   f.mf++;
   void mid;
   if (f.mf >= tot) endMove(f, ctx.m);
-}
-
-function spawnProjectile(f: Fighter, d: MoveDesign, m: Match) {
-  const p = phys(f.ci);
-  const pr: Projectile = {
-    id: m.nextId++, owner: f.slot, kind: f.move, move: f.move,
-    x: f.x + f.face * p.w * 0.9, y: f.y + p.h * 0.58, vx: f.face * 0.2, vy: 0, g: 0, r: 0.3,
-    life: 75, dmg: d.dmg, angle: d.angle, bkb: d.bkb, kbg: d.kbg, hits: 1, hitMask: 0, hitCD: 0, flags: 0, t: 0,
-  };
-  m.projectiles.push(pr);
 }
 
 // ------------------------------------------------------------------ hits
@@ -177,16 +177,19 @@ export function knockback(p: number, d: number, w: number, bkb: number, kbg: num
 }
 export const hitlagOf = (d: number) => clamp(Math.floor(d * 0.65 + 3), 3, 15);
 
-export interface HitSpec { dmg: number; angle: number; bkb: number; kbg: number; move: number; dir: number; x: number; y: number; spike?: boolean; mul?: number }
+export interface HitSpec { dmg: number; angle: number; bkb: number; kbg: number; move: number; dir: number; x: number; y: number; spike?: boolean; mul?: number; /** projectile hit: the owner gets credit but no hitlag */ proj?: boolean; status?: Status; statusT?: number }
 
 /** Apply a confirmed hit to victim v from attacker slot a (attacker may be -1 for stage hazards). */
 export function applyHit(m: Match, ctx: Ctx, a: Fighter | null, v: Fighter, h: HitSpec) {
   const pv = phys(v.ci);
-  const dmg = h.dmg * (h.mul ?? 1);
+  if (negateHit(v, ctx)) return;
+  const g0 = v.gnd, y0 = v.y;
+  const dmg = h.dmg * (h.mul ?? 1) * dmgMul(m, a, v, h.move, !!h.proj);
   v.dmg = Math.min(999.9, v.dmg + dmg);
   v.taken += dmg;
-  const kb = knockback(v.dmg, dmg, pv.weight, h.bkb, h.kbg) * (m.suddenDeath ? 1.0 : 1);
-  if (v.armor > 0 && kb < 120) { v.hitlag = hitlagOf(dmg); if (a) a.hitlag = hitlagOf(dmg); ctx.ev.push({ k: 'hit', a: a?.slot ?? -1, v: v.slot, x: h.x, y: h.y, dmg, kb: 0, angle: 0, move: h.move, shield: false, parry: false }); return; }
+  const kb = knockback(v.dmg, dmg, pv.weight, h.bkb, h.kbg) * kbMul(a, v, !!h.proj);
+  if (a && h.proj) { a.dealt += dmg; a.hits++; a.meter = Math.min(100, a.meter + dmg); }
+  if (v.armor > 0 && armorHolds(v, dmg, kb)) { v.hitlag = hitlagOf(dmg); if (a && !h.proj) a.hitlag = hitlagOf(dmg); ctx.ev.push({ k: 'hit', a: a?.slot ?? -1, v: v.slot, x: h.x, y: h.y, dmg, kb: 0, angle: 0, move: h.move, shield: false, parry: false }); return; }
   let ang = h.angle;
   if (ang === 361) ang = !isAir(v) && kb < 32 ? 0 : 38;
   // facing: angles are authored for a hit to the right
@@ -216,7 +219,7 @@ export function applyHit(m: Match, ctx: Ctx, a: Fighter | null, v: Fighter, h: H
   v.shakeX = dcos(ang); v.shakeY = dsin(ang);
   v.meter = Math.min(100, v.meter + dmg * 0.5);
   v.lastHitBy = a ? a.slot : -1;
-  if (a) {
+  if (a && !h.proj) {
     a.hitlag = Math.floor(lag);
     a.meter = Math.min(100, a.meter + dmg);
     a.dealt += dmg; a.hits++;
@@ -224,12 +227,15 @@ export function applyHit(m: Match, ctx: Ctx, a: Fighter | null, v: Fighter, h: H
     a.hitCount++;
   }
   ctx.ev.push({ k: 'hit', a: a?.slot ?? -1, v: v.slot, x: h.x, y: h.y, dmg, kb, angle: ang, move: h.move, shield: false, parry: false });
+  if (h.status === 'trip') { if (g0 >= 0 && kb < 90) { v.gnd = g0; v.y = y0; v.kx = v.ky = 0; v.st = S.KNOCKDOWN; v.t = 0; v.hitstun = 0; } }
+  else if (h.status) applyStatus(v, h.status, h.statusT ?? 30);
+  afterHit(m, ctx, a, v, h.move, dmg, !!h.proj);
 }
 
 function shieldHit(m: Match, ctx: Ctx, a: Fighter | null, v: Fighter, h: HitSpec) {
   // parry: shield released within the last 5 frames
-  if (v.st === S.SHIELDDROP && v.t < 5) {
-    v.parries++; v.meter = Math.min(100, v.meter + 10);
+  if (v.st === S.SHIELDDROP && v.t < parryWindow(v)) {
+    v.parries++; v.meter = Math.min(100, v.meter + 10); onParry(v);
     if (a) { a.hitlag = 12; a.st = S.PARRIED; a.t = 0; a.move = -1; }
     v.hitlag = 12; v.st = S.IDLE; v.t = 0;
     ctx.ev.push({ k: 'hit', a: a?.slot ?? -1, v: v.slot, x: h.x, y: h.y, dmg: 0, kb: 0, angle: 0, move: h.move, shield: true, parry: true });
@@ -238,9 +244,9 @@ function shieldHit(m: Match, ctx: Ctx, a: Fighter | null, v: Fighter, h: HitSpec
   v.shield -= h.dmg * 1.15;
   v.shieldStun = Math.floor(h.dmg * 0.8 + 2);
   const lag = Math.floor(hitlagOf(h.dmg) * 0.67);
-  v.hitlag = lag; if (a) a.hitlag = lag;
+  v.hitlag = lag; if (a && !h.proj) a.hitlag = lag;
   v.vx = h.dir * Math.min(0.25, 0.02 + h.dmg * 0.008);
-  if (a && !isAir(a)) a.vx = -h.dir * Math.min(0.15, 0.01 + h.dmg * 0.004);
+  if (a && !h.proj && !isAir(a)) a.vx = -h.dir * Math.min(0.15, 0.01 + h.dmg * 0.004);
   ctx.ev.push({ k: 'hit', a: a?.slot ?? -1, v: v.slot, x: h.x, y: h.y, dmg: h.dmg, kb: 0, angle: 0, move: h.move, shield: true, parry: false });
   if (v.shield <= 0) breakShield(v, ctx);
 }
@@ -287,46 +293,53 @@ export function resolveHits(m: Match, ctx: Ctx) {
     if (grab) { startGrab(m, a, v, ctx); continue; }
     const d = moveDef(a, a.move);
     // counters
-    if (v.st === S.ATTACK && v.move === MV.dspec && hasTag(moveDef(v, v.move), 'counter')) {
+    const cb = v.st === S.ATTACK ? behOf(v, v.move) : undefined;
+    if (cb && cb.k === 'counter') {
       const vd = moveDef(v, v.move);
       if (v.mf >= vd.startup && v.mf < vd.startup + vd.active + 6) {
         v.hitMask = 0xff; v.mf = vd.startup + vd.active; v.inv = 10;
-        applyHit(m, ctx, v, a, { dmg: Math.max(vd.dmg, d.dmg * 1.3), angle: vd.angle, bkb: vd.bkb, kbg: vd.kbg, move: v.move, dir: a.x >= v.x ? 1 : -1, x, y });
+        v.face = a.x >= v.x ? 1 : -1;
+        ctx.ev.push({ k: 'fx', v: v.slot, name: 'counter', x, y });
+        applyHit(m, ctx, v, a, { dmg: Math.max(vd.dmg, d.dmg * cb.mul), angle: vd.angle, bkb: vd.bkb, kbg: vd.kbg, move: v.move, dir: a.x >= v.x ? 1 : -1, x, y, status: cb.status, statusT: cb.statusT });
+        onCounter(v);
         continue;
       }
     }
     const dir = MOVES_SMASH.has(a.move) && a.move === MV.dsmash ? (v.x >= a.x ? 1 : -1) : a.move === MV.bair ? -a.face : (a.move === MV.nair || a.move === MV.dspec || a.move === MV.usmash || a.move === MV.utilt) ? (v.x >= a.x ? 1 : -1) : a.face;
     const mul = stalingMul(a, a.move) * (1 + Math.min(60, a.charge) / 60 * 0.4) * (hasTag(d, 'multihit') ? 0.5 : 1);
-    if (v.st === S.SHIELD || v.st === S.SHIELDDROP && v.t < 5) { shieldHit(m, ctx, a, v, { dmg: d.dmg * mul, angle: d.angle, bkb: d.bkb, kbg: d.kbg, move: a.move, dir, x, y }); continue; }
+    if (v.st === S.SHIELD || v.st === S.SHIELDDROP && v.t < parryWindow(v)) { shieldHit(m, ctx, a, v, { dmg: d.dmg * mul, angle: d.angle, bkb: d.bkb, kbg: d.kbg, move: a.move, dir, x, y }); continue; }
     pushStale(a, a.move);
     if (a.move === MV.super) { startSuperCinematic(m, a, v, ctx); continue; }
-    applyHit(m, ctx, a, v, { dmg: d.dmg, angle: d.angle, bkb: d.bkb, kbg: d.kbg, move: a.move, dir, x, y, mul });
+    const ex = meleeExtra(a.ci, a.move);
+    applyHit(m, ctx, a, v, { dmg: d.dmg, angle: d.angle, bkb: d.bkb, kbg: d.kbg, move: a.move, dir, x, y, mul, status: ex?.status, statusT: ex?.t });
   }
   // projectiles
+  hitFragile(m, ctx, activeHitboxes);
+  applyReflectors(m, ctx);
   for (const pr of m.projectiles) {
     if (pr.life <= 0) continue;
+    const pd = PDEFS[pr.kind];
+    if (pd.zone === 'grav' || pd.zone === 'shade' || pd.wall === 2 && pr.dmg <= 0) continue;
     const owner = F[pr.owner];
     for (const v of F) {
+      if (pr.life <= 0) break;
       if (v.slot === pr.owner || !canBeHit(v) || (pr.hitMask & (1 << v.slot)) || sameTeam(m, owner, v)) continue;
-      if (!circleCapsule(pr.x, pr.y, pr.r, hurtbox(v))) continue;
+      if (pd.zone === 'rain') {
+        const hb = hurtbox(v);
+        if (Math.abs(v.x - pr.x) > pr.r || hb.y0 > pr.y) continue;
+      } else if (!circleCapsule(pr.x, pr.y, pr.r, hurtbox(v))) continue;
       pr.hitMask |= 1 << v.slot;
-      const dir = pr.vx >= 0 ? 1 : -1;
-      const spec = { dmg: pr.dmg, angle: pr.angle, bkb: pr.bkb, kbg: pr.kbg, move: pr.move, dir, x: pr.x, y: pr.y };
-      if (v.st === S.SHIELD) shieldHit(m, ctx, null, v, spec);
-      else { applyHit(m, ctx, null, v, spec); v.lastHitBy = pr.owner; owner.dealt += pr.dmg; owner.meter = Math.min(100, owner.meter + pr.dmg); owner.hits++; }
+      if (blocksProjectile(v, pr)) { pr.life = 0; ctx.ev.push({ k: 'fx', v: v.slot, name: 'block', x: pr.x, y: pr.y }); break; }
+      const pst = potionStatus(pr.b);
+      if (pr.dmg <= 0) { if (pd.status) applyStatus(v, pd.status, pd.statusT ?? 60); continue; }
+      const dir = pd.zone ? (v.x >= pr.x ? 1 : -1) : (pr.vx !== 0 ? Math.sign(pr.vx) : pr.face) || 1;
+      const spec = { dmg: pr.dmg, angle: pr.angle, bkb: pr.bkb, kbg: pr.kbg, move: pr.move, dir, x: pr.x, y: pr.y, proj: true, status: pst ? pst[0] : pd.status, statusT: pst ? pst[1] : pd.statusT };
+      if (v.st === S.SHIELD || v.st === S.SHIELDDROP && v.t < parryWindow(v)) shieldHit(m, ctx, owner, v, spec);
+      else applyHit(m, ctx, owner, v, spec);
+      if (pd.boom) { explode(m, ctx, pr, pr.hitMask); break; }
       if (--pr.hits <= 0) pr.life = 0;
     }
   }
-}
-
-export function stepProjectiles(m: Match, ctx: Ctx) {
-  for (const pr of m.projectiles) {
-    pr.t++; pr.life--;
-    pr.vy -= pr.g; pr.x += pr.vx; pr.y += pr.vy;
-    for (const s of ctx.stage.solids) if (pr.x > s.x0 && pr.x < s.x1 && pr.y < s.top && pr.y > s.bottom) pr.life = 0;
-    if (pr.life <= 0) ctx.ev.push({ k: 'proj', v: pr.owner, id: pr.id, x: pr.x, y: pr.y, spawn: false });
-  }
-  m.projectiles = m.projectiles.filter((p) => p.life > 0);
 }
 
 // ------------------------------------------------------------------ grabs & throws
@@ -334,6 +347,7 @@ function startGrab(m: Match, a: Fighter, v: Fighter, ctx: Ctx) {
   a.st = S.GRAB; a.t = 0; a.move = -1; a.grabbing = v.slot; a.grabT = 0; a.vx = 0;
   v.st = S.GRABBED; v.t = 0; v.move = -1; v.grabbedBy = a.slot; v.mash = 0; v.vx = v.kx = v.ky = 0;
   v.face = -a.face;
+  onGrabbed(a, v);
   ctx.ev.push({ k: 'hit', a: a.slot, v: v.slot, x: (a.x + v.x) / 2, y: v.y + phys(v.ci).h * 0.5, dmg: 0, kb: 0, angle: 0, move: MV.grab, shield: false, parry: false });
   void m;
 }

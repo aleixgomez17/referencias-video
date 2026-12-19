@@ -5,6 +5,7 @@ import { MOVE_IDS } from '@shared/characters/types.ts';
 import { S, type Match, type SimEvent } from '@shared/sim/types.ts';
 import { music } from './music.ts';
 import * as sfx from './sfx.ts';
+import { PDEFS } from '@shared/sim/specials.ts';
 
 const panOf = (x: number) => Math.max(-0.8, Math.min(0.8, x / 14));
 
@@ -64,6 +65,26 @@ export class GameAudio {
           break;
         }
         case 'respawn': sfx.respawn(); break;
+        case 'proj': {
+          if (!e.spawn) break;
+          const pr = m.projectiles.find((p) => p.id === e.id);
+          if (pr && PDEFS[pr.kind].vis !== 'explosion' && !(pr.move < 0 && m.frame % 2)) sfx.shoot(PDEFS[pr.kind].vis, panOf(e.x));
+          break;
+        }
+        case 'fx': {
+          const pan = panOf(e.x);
+          if (e.name === 'boom') sfx.boom(e.r ?? 1, pan);
+          else if (e.name === 'teleport' || e.name === 'checkpoint') sfx.magic('teleport', pan);
+          else if (e.name === 'reflect' || e.name === 'counter' || e.name === 'freeze' || e.name === 'heal' || e.name === 'glitch' || e.name === 'note' || e.name === 'tempo' || e.name === 'vanish' || e.name === 'block' || e.name === 'overheat') sfx.magic(e.name, pan);
+          else if (e.name === 'spring' || e.name === 'pulse') sfx.jump(true, pan);
+          break;
+        }
+        case 'super': {
+          const f = m.fighters[e.v];
+          if (e.phase === 0) { sfx.superRise(panOf(f.x)); sfx.voice(ROSTER[f.ci], 'taunt', panOf(f.x)); music.intensity = 1; }
+          else { sfx.hit(1, this.mats[e.v], 0, true); sfx.boom(1.6, 0); }
+          break;
+        }
         case 'end': this.endT = m.frame; setTimeout(() => sfx.announce('game'), 200); music.intensity = 0.1; break;
         default: break;
       }

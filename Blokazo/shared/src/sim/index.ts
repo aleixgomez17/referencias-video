@@ -7,3 +7,5 @@ export { MV, newFighter, isAir, ledgePos, SHIELD_MAX } from './fighter.ts';
 export { activeHitboxes, hurtbox, knockback, hitlagOf, moveDef, totalFrames, hasTag } from './combat.ts';
 export { TUNE } from './tuning.ts';
 export * from './match.ts';
+export { PDEFS, PF, MK, STATUS_CODE, behOf, pdefIndex, type ProjDef, type Beh } from './specials.ts';
+export { beatPeriod, onBeat } from './hooks.ts';

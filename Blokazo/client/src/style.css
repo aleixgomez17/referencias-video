@@ -37,3 +37,22 @@ button { font-family: inherit; }
 .game-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; background: #050407; touch-action: none; }
 
 .fx-flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; mix-blend-mode: screen; z-index: 5; }
+
+/* ---- super cinematic */
+.super-cine { position: fixed; inset: 0; pointer-events: none; z-index: 6; --sc: #ff6a1a; }
+.super-cine .sc-bar { position: absolute; left: 0; right: 0; height: 0; background: #050407; transition: height .25s cubic-bezier(.2,.9,.2,1); }
+.super-cine .sc-bar.top { top: 0; } .super-cine .sc-bar.bot { bottom: 0; }
+.super-cine .sc-vig { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 30%, rgba(5,3,10,.78) 100%); opacity: 0; transition: opacity .25s; }
+.super-cine .sc-banner { position: absolute; left: -10%; right: -10%; top: 56%; padding: 1.2vh 0 1.6vh 18%; transform: skewY(-4deg) translateX(-110%);
+  background: linear-gradient(90deg, transparent 0%, rgba(10,8,14,.92) 14%, rgba(10,8,14,.92) 70%, transparent 100%);
+  border-top: 3px solid var(--sc); border-bottom: 3px solid var(--sc); box-shadow: 0 0 40px var(--sc);
+  animation: sc-in .45s .08s cubic-bezier(.15,.95,.25,1.08) forwards; }
+.super-cine .sc-who { font: 900 italic 2.2vh/1 'Arial Black', 'Impact', sans-serif; letter-spacing: .5em; color: var(--sc); text-shadow: 0 0 12px var(--sc); }
+.super-cine .sc-name { font: 900 italic 7.2vh/1.05 'Arial Black', 'Impact', sans-serif; text-transform: uppercase; letter-spacing: .03em; color: #fff;
+  background: linear-gradient(180deg, #fff 0%, #fff 48%, #c9c2d6 52%, #fff 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 0 #000) drop-shadow(0 0 18px var(--sc)); }
+.super-cine:not(.out) .sc-bar { height: 11vh; }
+.super-cine:not(.out) .sc-vig { opacity: 1; }
+.super-cine.out .sc-banner { animation: sc-out .35s ease-in forwards; }
+@keyframes sc-in { to { transform: skewY(-4deg) translateX(0); } }
+@keyframes sc-out { from { transform: skewY(-4deg) translateX(0); opacity: 1; } to { transform: skewY(-4deg) translateX(30%); opacity: 0; } }

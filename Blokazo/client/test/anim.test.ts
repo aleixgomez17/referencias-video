@@ -1,3 +1,4 @@
+import { poseActive } from '@shared/sim/specials.ts';
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { ROSTER } from '../../shared/src/characters/index.ts';
@@ -46,7 +47,7 @@ describe('clip library', () => {
         const clip = lib.attacks[i]!;
         expect(clip, `${c.id}.${m}`).toBeTruthy();
         const d = c.moves[m];
-        expect(clip.len).toBe(d.startup + Math.max(1, d.active) + Math.max(4, d.endlag));
+        expect(clip.len).toBe(d.startup + Math.max(1, poseActive(ROSTER.indexOf(c), i)) + Math.max(4, d.endlag));
         for (const t of [0, d.startup, clip.len * 0.7, clip.len]) {
           const r = clip.sample(t);
           for (const q of r.q.values()) expect(Number.isFinite(q.x + q.y + q.z + q.w), `${c.id}.${m}@${t}`).toBe(true);

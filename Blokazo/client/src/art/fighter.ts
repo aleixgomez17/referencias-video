@@ -291,6 +291,24 @@ export class FighterModel {
     }
   }
   setOutline(on: boolean) { for (const o of this.outlines) o.visible = on; }
+  private opacity = 1;
+  private outlineOn = true;
+  /** fade the whole fighter (invisibility passives); outlines hide while faded */
+  setOpacity(a: number) {
+    if (Math.abs(a - this.opacity) < 0.005) return;
+    const was = this.opacity < 0.999, now = a < 0.999;
+    this.opacity = a;
+    this.root.traverse((o) => {
+      const mats = (o as THREE.Mesh).material;
+      if (!mats) return;
+      for (const m of Array.isArray(mats) ? mats : [mats]) {
+        if (m.userData.baseTransparent === undefined) { m.userData.baseTransparent = m.transparent; m.userData.baseOpacity = m.opacity; m.userData.baseDepthWrite = m.depthWrite; }
+        m.opacity = m.userData.baseOpacity * a;
+        if (was !== now) { m.transparent = now || m.userData.baseTransparent; m.depthWrite = now ? false : m.userData.baseDepthWrite; m.needsUpdate = true; }
+      }
+    });
+    if (was !== now) { if (now) { this.outlineOn = this.outlines[0]?.visible ?? true; this.setOutline(false); } else this.setOutline(this.outlineOn); }
+  }
   flash(color: THREE.ColorRepresentation, amount: number) {
     for (const m of this.materials) { const u = m.userData.uniforms.uFlash.value as THREE.Vector4; const c = new THREE.Color(color); u.set(c.r, c.g, c.b, amount); }
   }

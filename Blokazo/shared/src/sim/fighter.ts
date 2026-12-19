@@ -30,6 +30,7 @@ export function newFighter(slot: number, ci: number, x: number, y: number, stock
     prevIn: 0, nxT: 99, nyT: 99, techT: 99,
     grabbing: -1, grabbedBy: -1, grabT: 0, mash: 0, floatT: 0,
     status: 0, statusT: 0, passive: [0, 0, 0, 0], aux: [0, 0, 0, 0], invis: 0, combo: 0, comboT: 0, lastHitBy: -1,
+    pv: [0, 0, 0, 0, 0, 0, 0, 0], marks: [0, 0, 0, 0], spd: 1,
     kos: 0, falls: 0, dealt: 0, taken: 0, hits: 0, parries: 0,
   };
 }
@@ -443,8 +444,8 @@ function fastFallCheck(f: Fighter, y: number) {
 }
 function floatGlide(f: Fighter, inp: number, p: Phys) {
   if (!has(inp, BTN.JUMP) || f.vy > 0) return;
-  if (p.float && f.floatT < 90) { f.vy = 0; f.floatT++; f.ff = 0; }
-  else if (p.glide) { f.vy = Math.max(f.vy, -0.035); f.ff = 0; }
+  if (p.float && f.floatT < 120) { f.vy = 0; f.floatT++; f.ff = 0; }
+  else if (p.glide && f.floatT < 180) { f.vy = Math.max(f.vy, -0.035); f.ff = 0; f.floatT++; }
 }
 
 // ------------------------------------------------------------------ ledges
@@ -510,7 +511,7 @@ export function integrate(f: Fighter, ctx: Ctx) {
     if (ns === 0) { f.kx = f.ky = 0; } else { f.kx *= ns / sp; f.ky *= ns / sp; }
   }
   const px = f.x, py = f.y;
-  const dx = f.vx + f.kx, dy = f.vy + f.ky;
+  const dx = f.vx * f.spd + f.kx, dy = f.vy + f.ky;
 
   if (f.gnd >= 0) {
     // grounded: ride the surface

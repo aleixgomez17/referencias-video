@@ -4,7 +4,7 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 
 **Modo de ejecución:** el usuario pidió ejecutar F1–F12 seguidas, sin paradas de aprobación, y escribirle solo al terminar el juego completo (resumen, cómo ejecutarlo, cómo desplegar el online, capturas y vídeo).
 
-**Fase actual: F5 (siguiente paso: mecánicas especiales de los movesets en `shared/src/sim/` — proyectiles por etiqueta, contras, invocaciones, trampas, teletransportes, zonas — y pasivas; después súper con cinemática).**
+**Fase actual: F6 (siguiente paso: escenarios esculpidos en `client/src/stages/` — kit de materiales procedurales, cielo, capas de parallax, partículas ambientales, agua/lava; eventos en `shared/src/sim/events.ts`; objetos en `shared/src/sim/items.ts`).**
 
 ## F0 — Biblias + galería 3D ✅ (rehecha con arte heroico)
 - [x] Monorepo npm workspaces: `shared/` (datos + sim), `client/` (Vite + TS + Three.js), `server/` (stub).
@@ -55,10 +55,14 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 - [x] Música procedural por capas (`music.ts`): un tema por escenario + menú/selección/resultados (tempo, modo, progresión, timbres, batería); la intensidad sube con el daño, la última vida y la muerte súbita (pads+bajo → batería → arpegio → melodía).
 - [x] Verificado: captura con FX revisada; grabación de la salida de audio de un combate (música + golpes, sin saturar tras el limitador); consola limpia.
 
-## F5 — Movesets completos
-- [ ] Los 26 movimientos × 20 personajes con sus mecánicas (proyectiles, contras, invocaciones, trampas, teletransportes).
-- [ ] Pasivas implementadas.
-- [ ] Súper con cinemática por personaje.
+## F5 — Movesets completos ✅
+- [x] `shared/src/sim/specials.ts`: 40 definiciones de proyectil por datos (`ProjDef`: arco, rebote, teledirigido, bumerán, órbita, caminantes, trampas asentadas, minas de proximidad, explosiones, torretas, muros que bloquean/reflejan, zonas de gravedad/oscuridad/lluvia/veneno/tinta, máximos en pantalla) y comportamientos por personaje para los 80 especiales (disparo, embestida, teletransporte dirigible/doble/a la espalda, contra con multiplicador y estado, reflector, 7 modos de recuperación, garfio de largo alcance, utilidades, pociones aleatorias con RNG del estado).
+- [x] La pose de los especiales que invocan dura poco aunque lo invocado dure mucho (`poseActive`), y el animador lo respeta.
+- [x] Estados: congelado, aturdido, ciego, dormido, tropiezo, veneno, lentitud, tinta; marcas de escarcha.
+- [x] `shared/src/sim/hooks.ts`: las 20 pasivas (Calor, Escarcha, Velocidad terminal, Al compás, Frame perdido, Coraza de coral, Cuerpo líquido, Coraza de escamas, Piel de espinas, Mutis, Égida solar, Calderas, Acecho, Paciencia del bonsái, Planeo lunar, Señora de los cielos, Cuerpo etéreo, Mezcla inestable, Órbita, Tinta venenosa).
+- [x] Cliente: `fx/Projectiles.ts` (modelo procedural por tipo: orbes, estrellas, cartas, bombas, pociones, farolillos, polillas, bumeranes, ondas, rayos, tambor, púas, garfio, charcos, nubes, muro espejo, autómata, clon, torreta, zonas con fresnel), efectos de especiales (teletransporte, explosión, reflejo, contra, congelación, curación, glitch, sobrecalentamiento, notas…), aspecto de estados en los luchadores, invisibilidad (Prisma/Umbra) y **cinemática de súper** (franjas, viñeta, rótulo con nombre del personaje y del ataque, cámara que enfoca al atacante y luego a la víctima, tormenta elemental y golpe final). Audio de disparos, explosiones, magia y la subida de la súper.
+- [x] Tests `shared/test/specials.test.ts` (18): todos los neutrales invocan algo, alcance, reflector, contra + floración, paso de sombra, garfio, torreta/autómata, órbita, congelación, tropiezo, veneno, Calor, Frame perdido, coral, Impulso, Mutis y determinismo de una pelea de 4 con especiales.
+- [x] Revisado con capturas: proyectiles/torreta/autómata, campo gravitatorio y súper de Volkan (rótulo «CORAZÓN DE VOLCÁN»); destello final atenuado. Consola limpia.
 
 ## F6 — Escenarios
 - [ ] 10 escenarios esculpidos con 4–6 capas de parallax, niebla, partículas, reflejos, eventos activables y versión Torneo.

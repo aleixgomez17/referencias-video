@@ -1,6 +1,7 @@
 // Match: the whole deterministic world. step() advances exactly one 60 Hz frame.
 import { ROSTER } from '../characters/index.ts';
-import { finishSuper, releaseGrab, resolveHits, startMove, stepGrab, stepGrabbed, stepMove, stepProjectiles } from './combat.ts';
+import { finishSuper, releaseGrab, resolveHits, startMove, stepGrab, stepGrabbed, stepMove } from './combat.ts';
+import { stepProjectiles } from './specials.ts';
 import { integrate, newFighter, stepFighter, type Ctx } from './fighter.ts';
 import { stepHooks } from './hooks.ts';
 import { stepItems } from './items.ts';

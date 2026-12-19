@@ -66,6 +66,12 @@ export interface Fighter {
   invis: number;
   combo: number; comboT: number;
   lastHitBy: number;
+  /** passive state (meaning per character, see hooks.ts) */
+  pv: number[];
+  /** status marks: frost stacks, ink, poison, slow (frames) */
+  marks: number[];
+  /** movement speed multiplier from passives/statuses (set each frame by hooks) */
+  spd: number;
   // stats for results
   kos: number; falls: number; dealt: number; taken: number; hits: number; parries: number;
 }
@@ -83,6 +89,9 @@ export interface Projectile {
   hits: number; hitMask: number; hitCD: number;
   flags: number;
   t: number;
+  /** behaviour scratch (bounces left / orbit angle) and payload (potion type) */
+  a: number; b: number;
+  face: number;
 }
 
 export interface Item {
@@ -142,4 +151,5 @@ export type SimEvent =
   | { k: 'item'; v: number; id: number; kind: number; what: string }
   | { k: 'respawn'; v: number }
   | { k: 'event'; name: string }
+  | { k: 'fx'; v: number; name: string; x: number; y: number; x2?: number; y2?: number; r?: number }
   | { k: 'end'; winner: number };

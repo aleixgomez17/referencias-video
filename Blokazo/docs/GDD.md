@@ -110,6 +110,14 @@ Agarre automático del borde al caer cerca (con invulnerabilidad de 30 f la prim
 ### 4.6 Súper
 Barra de 100: +1 por cada % infligido, +0,5 por % recibido, +10 por parry. Con la barra llena, Ataque+Especial lanza la **SÚPER**: si el primer golpe conecta, se activa una **cinemática de 2–3 s** (cámara dedicada, fondo de color del personaje, letras grandes del nombre del ataque) y termina con un golpe de ~40 % y KB alto. Si falla, se pierde media barra.
 
+### 4.6b Mecánicas de los especiales (F5)
+Implementadas en `shared/src/sim/specials.ts` (comportamientos por datos) y `shared/src/sim/hooks.ts` (pasivas):
+- **Proyectiles** (`ProjDef`): velocidad, gravedad, rebotes, teledirigido, bumerán, órbita (Nébulo, máx. 3), caminantes (autómata, clon), trampas que se asientan en el suelo (púas, charcos, garfio, tambor, farol), minas de proximidad, explosiones con radio, torretas que disparan solas, muros que bloquean (semilla de Raíz) o reflejan (espejo de Azogue), zonas (gravedad, oscuridad, lluvia, veneno, tinta). Cada uno con su número máximo en pantalla.
+- **Comportamientos**: disparo (abanico, arco, ráfaga escalonada), embestida (con intangibilidad, atravesando o rebotando en paredes), teletransporte (dirigible, doble o a la espalda del rival), contraataque (×1,3–×1,5 y estado), reflector (×1,2–×1,5), recuperaciones por modo (impulso, resorte, 8 direcciones, flotar, pulsos, vuelo con presión, planeo), garfio de largo alcance (agarre), utilidades (cambio de tempo, punto de guardado, destilar poción, nube de tinta), pociones aleatorias deterministas (RNG en el estado).
+- **Estados**: congelado, aturdido, ciego, dormido, tropiezo (derribo), veneno (1 %/0,5 s), lentitud, tinta (−15 % velocidad y +10 % de daño de Sepia). Marcas de escarcha (3 = congelación).
+- **Pasivas**: las 20 de las fichas (§9) — Calor de Volkan, Escarcha acumulada, Velocidad terminal, Al compás (pulso de 30 f, 20 f con «Cambio de ritmo»), Frame perdido, Coraza de coral, Cuerpo líquido, Órbita, Mutis, Égida solar (parry de 8 f), Calderas, Señora de los cielos, Acecho (espalda +25 %), etc.
+- Todo es determinista y forma parte del estado (`pv`, `marks`, proyectiles), así que el rollback (F10) y los replays lo reproducen exactamente.
+
 ### 4.7 Objetos (activables, frecuencia Nada/Baja/Media/Alta)
 | Objeto | Efecto |
 |---|---|

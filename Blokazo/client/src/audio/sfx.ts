@@ -182,3 +182,48 @@ export function announce(key: keyof typeof LINES | string, extra = '') {
     speechSynthesis.speak(u);
   } catch { /* speech not available */ }
 }
+
+// ---------------------------------------------------------------- specials
+export function boom(size = 1, pan = 0) {
+  if (!ready()) return;
+  const t = audio.now, o = audio.out(audio.sfx, pan, 0.4);
+  audio.tone(o, t, 0.5 + size * 0.3, { f0: 110, f1: 30, gain: 0.6 + size * 0.2 });
+  audio.noise(o, t, 0.7 + size * 0.3, { type: 'lowpass', f0: 3000, f1: 120, q: 0.6, gain: 0.55 });
+  audio.noise(o, t, 0.12, { type: 'highpass', f0: 2500, gain: 0.3 });
+}
+export function shoot(kind: string, pan = 0) {
+  if (!ready()) return;
+  const t = audio.now, o = audio.out(audio.sfx, pan, 0.25);
+  switch (kind) {
+    case 'beam': case 'plasma': audio.tone(o, t, 0.3, { type: 'sawtooth', f0: 900, f1: 220, gain: 0.12 }); audio.noise(o, t, 0.25, { type: 'bandpass', f0: 3000, f1: 800, q: 2, gain: 0.12 }); break;
+    case 'bomb': case 'cannon': case 'potion': case 'seed': audio.tone(o, t, 0.12, { f0: 180, f1: 70, gain: 0.35 }); audio.noise(o, t, 0.15, { type: 'bandpass', f0: 600, q: 1, gain: 0.2 }); break;
+    case 'wave': audio.tone(o, t, 0.35, { type: 'triangle', f0: 220, f1: 330, gain: 0.18 }); audio.tone(o, t, 0.35, { type: 'triangle', f0: 277, f1: 415, gain: 0.12 }); break;
+    case 'card': case 'shard': case 'spines': case 'scale': case 'rivet': audio.noise(o, t, 0.1, { type: 'bandpass', f0: 5000, f1: 2500, q: 3, gain: 0.18 }); break;
+    case 'star': case 'orb': case 'moth': case 'lantern': audio.tone(o, t, 0.25, { type: 'sine', f0: 1320, f1: 1760, gain: 0.08 }); audio.tone(o, t + 0.05, 0.2, { type: 'sine', f0: 1980, gain: 0.05 }); break;
+    default: audio.noise(o, t, 0.18, { type: 'bandpass', f0: 1200, f1: 2600, q: 1.5, gain: 0.15 });
+  }
+}
+export function magic(kind: 'teleport' | 'reflect' | 'counter' | 'freeze' | 'heal' | 'glitch' | 'note' | 'tempo' | 'vanish' | 'block' | 'overheat', pan = 0) {
+  if (!ready()) return;
+  const t = audio.now, o = audio.out(audio.sfx, pan, 0.35);
+  switch (kind) {
+    case 'teleport': audio.tone(o, t, 0.22, { type: 'sine', f0: 300, f1: 1800, gain: 0.16 }); audio.noise(o, t, 0.2, { type: 'bandpass', f0: 800, f1: 5000, q: 2, gain: 0.12 }); break;
+    case 'reflect': audio.tone(o, t, 0.35, { type: 'triangle', f0: 1568, f1: 2093, gain: 0.18 }); audio.noise(o, t, 0.08, { type: 'highpass', f0: 4000, gain: 0.2 }); break;
+    case 'counter': audio.tone(o, t, 0.5, { type: 'square', f0: 880, f1: 440, gain: 0.12 }); audio.noise(o, t, 0.3, { type: 'bandpass', f0: 2500, q: 4, gain: 0.25 }); break;
+    case 'freeze': audio.noise(o, t, 0.6, { type: 'highpass', f0: 6000, f1: 2000, gain: 0.25 }); audio.tone(o, t, 0.4, { type: 'sine', f0: 2600, f1: 3400, gain: 0.06 }); break;
+    case 'heal': for (const [i, f] of [523, 659, 784].entries()) audio.tone(o, t + i * 0.07, 0.3, { type: 'sine', f0: f, gain: 0.08 }); break;
+    case 'glitch': for (let i = 0; i < 6; i++) audio.tone(o, t + i * 0.025, 0.03, { type: 'square', f0: 200 + Math.random() * 2000, gain: 0.08 }); break;
+    case 'note': audio.tone(o, t, 0.3, { type: 'triangle', f0: 880, gain: 0.08 }); break;
+    case 'tempo': for (let i = 0; i < 4; i++) audio.tone(o, t + i * 0.08, 0.06, { f0: 200, f1: 90, gain: 0.25 }); break;
+    case 'vanish': audio.noise(o, t, 0.3, { type: 'bandpass', f0: 6000, f1: 9000, q: 3, gain: 0.12 }); break;
+    case 'block': audio.tone(o, t, 0.1, { type: 'square', f0: 1200, f1: 900, gain: 0.08 }); break;
+    case 'overheat': audio.noise(o, t, 1.2, { type: 'bandpass', f0: 3000, f1: 800, q: 0.8, gain: 0.25 }); break;
+  }
+}
+/** rising swell under the super cinematic, then the hit */
+export function superRise(pan = 0) {
+  if (!ready()) return;
+  const t = audio.now, o = audio.out(audio.sfx, pan, 0.6);
+  audio.noise(o, t, 1.8, { type: 'bandpass', f0: 200, f1: 4000, q: 1.2, gain: 0.25, attack: 1.4 });
+  audio.tone(o, t, 1.8, { type: 'sawtooth', f0: 55, f1: 220, gain: 0.14, attack: 1.2 });
+}

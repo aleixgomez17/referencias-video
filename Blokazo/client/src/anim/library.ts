@@ -4,6 +4,8 @@
 // follow-through held through the active window, overshoot, then recovery over the endlag).
 import type { CharacterDef, MoveDesign, MoveId, WeaponKind } from '@shared/characters/types.ts';
 import { MOVE_IDS } from '@shared/characters/types.ts';
+import { ROSTER } from '@shared/characters/index.ts';
+import { poseActive } from '@shared/sim/specials.ts';
 import type { ArtDef } from '../art/types.ts';
 import { stancePose } from './pose.ts';
 import { Clip, E, type KeyDef, type Spin } from './clips.ts';
@@ -95,6 +97,7 @@ export interface Library {
 }
 
 export function buildLibrary(rig: RigInfo, char: CharacterDef, art: ArtDef, physH: number, physW: number): Library {
+  const ci = ROSTER.findIndex((c) => c.id === char.id);
   const st = art.style ?? {};
   const guard = st.guard ?? 'brawler';
   const wgt = st.weight ?? 0.5;
@@ -424,7 +427,7 @@ export function buildLibrary(rig: RigInfo, char: CharacterDef, art: ArtDef, phys
 
   function attackClip(id: MoveId, md: MoveDesign): Clip {
     const s0 = strikeFor(id, md);
-    const s = md.startup, a = Math.max(1, md.active), e = Math.max(4, md.endlag);
+    const s = md.startup, a = Math.max(1, ci >= 0 ? poseActive(ci, MOVE_IDS.indexOf(id)) : md.active), e = Math.max(4, md.endlag);
     const tags = md.tags ?? [];
     const air = s0.body === 'air' || ['nair', 'fair', 'bair', 'uair', 'dair'].includes(id);
     const base = air ? AB : id === 'pummel' || id.endsWith('throw') ? hold : G;

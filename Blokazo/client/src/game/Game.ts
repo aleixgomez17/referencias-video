@@ -149,7 +149,7 @@ export class Game {
       if (f.st !== S.OUT && f.st !== S.DEAD) targets.push({ x: v.holder.position.x, y: v.holder.position.y });
     }
     this.debug.update(m, matchStage(m));
-    this.fx.update(dt, m);
+    this.fx.update(dt, m, alpha);
     const size = this.renderer.getSize(new THREE.Vector2());
     this.cam.update(dt, targets, size.x / Math.max(1, size.y));
     if (!draw) return;

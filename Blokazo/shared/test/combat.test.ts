@@ -3,6 +3,7 @@ import { ROSTER } from '../src/characters/index.ts';
 import { MOVE_IDS, type MoveId } from '../src/characters/types.ts';
 import { activeHitboxes, knockback, startMove } from '../src/sim/combat.ts';
 import { MV } from '../src/sim/fighter.ts';
+import { behOf } from '../src/sim/specials.ts';
 import { BTN, encodeInput, NEUTRAL } from '../src/sim/input.ts';
 import { createMatch, makeCtx, rosterIndex, step } from '../src/sim/match.ts';
 import { S, type Match } from '../src/sim/types.ts';
@@ -29,6 +30,8 @@ describe('frame data (GDD = simulation)', () => {
         const d = c.moves[id];
         if (d.tags?.some((t) => ['projectile', 'counter', 'teleport', 'minion', 'turret', 'trap', 'zone', 'wall'].includes(t))) continue;
         const m = createMatch([{ ci: rosterIndex(c.id) }, { ci: 0 }], { stage: 'dojo', stocks: 99 }, 1);
+        const b = behOf(m.fighters[0], MV[id]);
+        if (b && ['shoot', 'potion', 'orbitShot', 'util', 'reflect', 'counter', 'teleport', 'tether'].includes(b.k)) continue;
         for (let i = 0; i < 60; i++) step(m, [N, N]);
         const f = m.fighters[0], o = m.fighters[1];
         o.x = 40; o.y = 0; // out of the way (no hits → no hitlag)
