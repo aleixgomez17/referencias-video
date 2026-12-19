@@ -3,15 +3,22 @@
   "private": true,
   "version": "0.0.1",
   "type": "module",
-  "workspaces": ["shared", "client", "server"],
+  "workspaces": [
+    "shared",
+    "client",
+    "server"
+  ],
   "scripts": {
     "dev": "npm run dev -w client",
     "build": "npm run build -w client",
+    "build:single": "npm run build:single -w client",
     "preview": "npm run preview -w client",
     "typecheck": "tsc -p shared && tsc -p client --noEmit && tsc -p server --noEmit",
     "test": "vitest run",
     "shots": "node tools/shots.mjs",
-    "docs": "vite-node tools/gen-docs.ts"
+    "docs": "vite-node tools/gen-docs.ts",
+    "server": "npm start -w server",
+    "start": "npm run build && npm start -w server"
   },
   "devDependencies": {
     "typescript": "^5.6.3",

@@ -1,5 +1,6 @@
 // Visual representation of one simulated fighter: model, facing, interpolation and animation.
 import * as THREE from 'three';
+import { SkinFx } from '../fx/SkinFx.ts';
 import { ROSTER } from '@shared/characters/index.ts';
 import { phys } from '@shared/sim/phys.ts';
 import type { Fighter } from '@shared/sim/types.ts';
@@ -18,6 +19,8 @@ export class FighterView {
   face = 1;
   private faceVis = 1;
   ready = false;
+  /** aura / ribbons of Legendario and Mítico skins */
+  skinFx: SkinFx | null = null;
 
   constructor(readonly slot: number, readonly ci: number) {
     this.holder.add(this.turn);
@@ -31,6 +34,8 @@ export class FighterView {
     this.model.root.scale.setScalar(this.scale);
     this.turn.add(this.model.root);
     this.anim = new Animator(this.model, c, art, this.ci);
+    this.skinFx = new SkinFx(this.model, c.skins[skin], phys(this.ci).h * 1.1);
+    // the aura works in world space (bone world positions): Game adds the group to the scene
     this.ready = true;
   }
   /** called after each sim step */
@@ -49,5 +54,6 @@ export class FighterView {
     this.faceVis += (f.face - this.faceVis) * (1 - Math.exp(-dt * 22));
     this.turn.rotation.y = this.faceVis * (Math.PI / 2 - 0.42);
     this.anim.update(f, dt, { alpha, frame, opp });
+    if (this.skinFx) { this.skinFx.visible = this.holder.visible && this.model.root.visible ? 1 : 0; this.skinFx.update(dt); }
   }
 }

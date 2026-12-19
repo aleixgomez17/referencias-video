@@ -11,7 +11,7 @@ const base = opt('base', 'http://localhost:5173/');
 const ready = opt('ready', '__gallery.ready');
 const ENV_NOISE = /GPU stall due to ReadPixels/;
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, locale: opt('locale', 'es-ES') });
 const errors = [];
 for (let i = 0; i < pairs.length; i += 2) {
   const page = await ctx.newPage();

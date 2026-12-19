@@ -9,6 +9,8 @@ export class CameraRig {
   private look = new THREE.Vector3(0, 2, 0);
   get target() { return this.look; }
   trauma = 0;
+  /** accessibility: camera shake multiplier */
+  shakeMul = 1;
   /** stage-event camera roll (radians), eased */
   roll = 0; private rollNow = 0;
   shakeDir = new THREE.Vector2();
@@ -50,7 +52,7 @@ export class CameraRig {
     this.cam.updateProjectionMatrix();
   }
   shake(amount: number, dx = 0, dy = 0) {
-    this.trauma = Math.min(1, this.trauma + amount);
+    this.trauma = Math.min(1, this.trauma + amount * this.shakeMul);
     this.shakeDir.set(dx, dy);
   }
   snap() { this.pos.set(0, 4, 28); this.look.set(0, 2, 0); }

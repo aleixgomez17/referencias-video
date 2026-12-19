@@ -4,6 +4,7 @@
 import { ROSTER } from '../characters/index.ts';
 import { MOVE_IDS } from '../characters/types.ts';
 import { approach } from './dmath.ts';
+import { balAtk, balDef } from './balance.ts';
 import { isAir, MV, type Ctx } from './fighter.ts';
 import { BTN, has } from './input.ts';
 import { phys } from './phys.ts';
@@ -116,6 +117,7 @@ export function dmgMul(m: Match, a: Fighter | null, v: Fighter, move: number, pr
     }
   }
   void m;
+  if (a && move >= 0) mul *= balAtk(idOf(a)); // items and hazards stay neutral
   return mul;
 }
 const backHit = (a: Fighter, v: Fighter) => v.face === (v.x >= a.x ? 1 : -1);
@@ -125,7 +127,7 @@ export function kbMul(a: Fighter | null, v: Fighter, proj: boolean): number {
   let mul = 1;
   if (idOf(v) === 'azogue') mul *= 0.88;
   if (a && idOf(a) === 'umbra' && !proj && backHit(a, v)) mul *= 1.25;
-  return mul;
+  return mul * balDef(idOf(v));
 }
 
 /** Glitch's «frame perdido»: the next hit passes through. */

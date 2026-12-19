@@ -26,9 +26,16 @@ Blokazo/
     anim/pose.ts            Pose, stancePose por guardia, breathe
     render/lighting.ts      entorno PMREM, luces, sombras VSM; render/post.ts N8AO+bloom+ACES+grade+SMAA
     ui/logo.ts, style.css   logo y estilo de UI (paneles de metal)
+    ui/                     Showcase (vitrina 3D de menús), Hud, Touch, nav (teclado/mandos), i18n ES/EN, settings, portraits
+    app/                    App (pantallas y flujo), Match (combate, pausa, resultados, tutorial), Meta (cápsulas, colección,
+                            torneo, supervivencia, misiones), Online, Replays, profile (guardado local)
+    game/                   Game (bucle fijo; drivers: local, rollback online, repetición), FighterView, CameraRig
+    assets/gen/             retratos y miniaturas generados por tools/gen-art.mjs (se versionan)
     gallery/                galería F0
-  server/                   servidor de salas (F10)
-  tools/                    shots.mjs (capturas/vídeo), snap.mjs (captura de URLs), gen-docs.ts
+  shared/src/ai/            bots nivel 1–9;  shared/src/meta/ gacha + recompensas;  shared/src/net/ rollback + cliente de red
+  shared/src/replay/        repeticiones (semilla + entradas RLE + hash)
+  server/                   servidor de salas Node + ws (relé, re-simulación autoritativa, reconexión, sirve client/dist)
+  tools/                    shots/snap/capture/flow (Playwright), gen-art.mjs, netbot.mjs, gen-docs.ts
   docs/                     GDD, ART_BIBLE, ANIMATION_BIBLE, PLAN
 ```
 
@@ -42,9 +49,14 @@ Blokazo/
 | `npm run build` | build de producción del cliente |
 | `npm run docs` | regenera el plantel del GDD desde los datos |
 | `npm run shots -- artifacts/x --grid [--video] [--chars=a,b]` | capturas/vídeo de la galería (con dev en marcha) |
-| `node tools/snap.mjs out.png "?c=volkan&still&cam=bust"` | captura de una URL |
+| `node tools/snap.mjs out.png "?c=volkan&still&cam=bust"` | captura de una URL (`--ready=__app` para el juego) |
+| `node tools/flow.mjs dir "?screen=menu" steps.json` | flujo guionizado (teclas, esperas, `eval`, capturas, `--video`, `--mobile`) |
+| `npm run server` | servidor online en :2567 (`/ws`, `/health`); sirve `client/dist` si existe |
+| `node --experimental-strip-types tools/netbot.mjs` | rival CPU por red (partida rápida o `--code=`) |
+| `node tools/gen-art.mjs [--only=pt\|stage]` | regenera retratos y miniaturas (con `npm run dev` en marcha) |
 
-Galería: `?c=<id>`, `view=grid&chars=a,b` (fila), `still`, `a=<yaw>`, `cam=full|bust|face|faceside`, `pose=bind`, `skin=n`, `mood=ira|dolor|victoria`, `outline=0`, `nopost`, `ui=0`, `dpr=`.
+Juego (por defecto): `?screen=menu|select|stage|versus|settings|modes|capsules|collection|missions|tourney|online|replays|replay`, `p1..p4=<id>`, `cpuN=<nivel>`, `skinN`, `stage`, `items`, `stocks`, `time`, `open` (selección abierta), `allskins`, `lang=es|en`, `server=wss://…/ws`. `?play&p1=…&p2=…&cpu2=…` combate directo (+`lockstep` para capturas). `?pt=<id>` retrato.
+Galería: `?gallery` / `?c=<id>`, `view=grid&chars=a,b` (fila), `still`, `a=<yaw>`, `cam=full|bust|face|faceside`, `pose=bind`, `skin=n`, `mood=ira|dolor|victoria`, `outline=0`, `nopost`, `ui=0`, `dpr=`.
 Tiempo de horneado en Node: `cd client && npx vite-node <script>` importando `bakeArt(ART[id])`.
 
 ## Reglas
@@ -54,6 +66,8 @@ Tiempo de horneado en Node: `cd client && npx vite-node <script>` importando `ba
 - **Animación**: nada lineal ni en seco; springs para partes secundarias; ver `docs/ANIMATION_BIBLE.md`.
 - **Calidad**: al cerrar cada fase — typecheck, tests, capturas + vídeo con Playwright, revisión crítica como director de arte, consola sin errores, commit, PLAN.md al día.
 - **Consola**: SwiftShader escribe `GPU stall due to ReadPixels` para cualquier página WebGL: es ruido del entorno (se filtra). Cualquier otro aviso/error es un bug.
+- **SwiftShader es muy lento** (1 fotograma tarda segundos a 1600×900): en flujos en vivo avanzar la partida con `eval` → `__app.current.p.game.advance(n)`; viewport pequeño para pruebas online. El ping medido en el navegador sale inflado por eso.
+- **HMR de Vite**: editar un archivo importado por la página recarga la captura en curso; no editar mientras corren capturas o gen-art.
 - **Playwright** global: en ESM con `createRequire`, en `.cjs` con `NODE_PATH=$(npm root -g)`. Chromium con `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`. No lanzar más de 2 navegadores a la vez. La herramienta Read cachea imágenes por ruta: usar nombres nuevos en cada captura.
 - **Git**: rama `claude/determined-euler-tgjvj0`; commit al final de cada fase; no crear PR salvo petición. `artifacts/` está en `.gitignore`.
 - Idioma del juego y de los docs: español (inglés como segundo idioma en F8).

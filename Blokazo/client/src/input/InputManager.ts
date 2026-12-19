@@ -3,7 +3,7 @@
 import { BTN, encodeInput, NEUTRAL } from '@shared/sim/input.ts';
 import { loadControls, type Action, type ControlPrefs } from './bindings.ts';
 
-export type Device = { kind: 'kb'; index: 0 | 1 } | { kind: 'pad'; index: number } | { kind: 'touch' } | { kind: 'cpu' } | { kind: 'none' };
+export type Device = { kind: 'any' } | { kind: 'kb'; index: 0 | 1 } | { kind: 'pad'; index: number } | { kind: 'touch' } | { kind: 'cpu' } | { kind: 'none' };
 
 export class InputManager {
   prefs: ControlPrefs = loadControls();
@@ -42,6 +42,13 @@ export class InputManager {
       case 'kb': return this.readKb(dev.index);
       case 'pad': return this.readPad(dev.index);
       case 'touch': return encodeInput(this.touch.x, this.touch.y, this.touch.btn);
+      case 'any': {
+        // online / single-player: merge both keyboard halves, the first pad and touch
+        const src = [this.readKb(0), this.readKb(1), this.readPad(0), encodeInput(this.touch.x, this.touch.y, this.touch.btn)];
+        let x = 127, y = 127, b = 0;
+        for (const v of src) { if ((v & 0xff) !== 127 && x === 127) x = v & 0xff; if (((v >>> 8) & 0xff) !== 127 && y === 127) y = (v >>> 8) & 0xff; b |= v & ~0xffff; }
+        return (x | (y << 8) | b) >>> 0;
+      }
       default: return NEUTRAL;
     }
   }

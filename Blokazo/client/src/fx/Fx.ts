@@ -61,6 +61,8 @@ export class Fx {
   private overlay: HTMLDivElement | null = null;
   private flashA = 0;
   timeScale = 1;
+  /** accessibility: screen flash multiplier */
+  flashMul = 1;
   private slow: { t: number; scale: number }[] = [];
   private v = new THREE.Vector3(); private v2 = new THREE.Vector3(); private q = new THREE.Quaternion();
 
@@ -239,7 +241,7 @@ export class Fx {
     this.ca = Math.max(0, this.ca - dt * 6);
     if (this.post) this.post.ca.offset.set(this.ca * 0.0035, this.ca * 0.0022);
     this.flashA = Math.max(0, this.flashA - dt * 4);
-    if (this.overlay) this.overlay.style.opacity = String(this.flashA);
+    if (this.overlay) this.overlay.style.opacity = String(this.flashA * this.flashMul);
   }
 
   /** world tip/base of the limb or weapon that is striking right now (null when not attacking) */

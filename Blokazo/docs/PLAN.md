@@ -4,7 +4,7 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 
 **Modo de ejecución:** el usuario pidió ejecutar F1–F12 seguidas, sin paradas de aprobación, y escribirle solo al terminar el juego completo (resumen, cómo ejecutarlo, cómo desplegar el online, capturas y vídeo).
 
-**Fase actual: F8 (siguiente paso: integrar `client/src/app/` (App, Match, pantallas) y `client/src/ui/` (Hud, Showcase, Touch, nav, i18n, settings) en `main.ts`; ajustes de `Game` para cuenta atrás/pausa/HUD).**
+**Fase actual: F12 (siguiente paso: smoke de todas las pantallas con Playwright (`tools/smoke.mjs`), vídeo de juego final, commit y mensaje final al usuario).**
 
 ## F0 — Biblias + galería 3D ✅ (rehecha con arte heroico)
 - [x] Monorepo npm workspaces: `shared/` (datos + sim), `client/` (Vite + TS + Three.js), `server/` (stub).
@@ -81,22 +81,31 @@ Estado: `[x]` hecho · `[ ]` pendiente · `[~]` en curso. Cada fase termina con:
 - [x] Tests `shared/test/ai.test.ts`: nivel 9 gana a un muñeco, determinismo, recuperación de los 20 personajes desde fuera, nivel 9 > nivel 2. Escalera medida (10 combates por nivel contra nivel 5): L1 1/10 … L5 7/10 … L9 10/10; autodestrucciones 5/233 KOs.
 - [x] Revisado en vídeo (`artifacts/f7/f7_bots.mp4`, CPU 8 vs CPU 8 en el Templo con objetos); consola limpia.
 
-## F8 — Presentación y meta
-- [ ] Flujo completo: título → menú → selección (hasta 4) → escenario → VS → 3-2-1 → combate → resultados.
-- [ ] HUD final, pantallas de carga, ajustes (ES/EN, calidad, accesibilidad), tutorial.
-- [ ] Skins con accesorios/materiales/auras/entradas (Raro → Mítico).
+## F8 — Presentación y meta ✅
+- [x] Flujo completo (`client/src/app/App.ts`, `Match.ts`): título → menú → selección (hasta 4, cursores por mando/teclado, CPU 1–9, equipos, skins) → reglas → escenario (vista previa grande, eventos, versión Torneo) → VS → 3-2-1-¡YA! → combate → resultados (podio 3D, estadísticas, monedas, misiones) → revancha/selección/menú. Transiciones con barrido diagonal.
+- [x] Vitrina 3D persistente detrás de los menús (`ui/Showcase.ts`): estudio con suelo, cicloramas tintados por acento, haces y brasas; actores con animación de vista previa, tamaños comprimidos para encuadrar a los superpesados; retratos renderizados (`tools/gen-art.mjs` → `client/src/assets/gen/*.webp`, 20 retratos + 10 miniaturas de escenario).
+- [x] HUD final (`ui/Hud.ts`): tarjetas con retrato, % con gradiente y temblor, vidas, súper, reloj, rótulos, feed de KOs; táctil (`ui/Touch.ts`) con stick flotante; pausa con opciones de entrenamiento; tutorial interactivo de 9 pasos.
+- [x] Ajustes (`ui/settings.ts`, `ui/i18n.ts`): ES/EN, calidad (auto/baja/media/alta/ultra), volúmenes, temblor, destellos reducidos, alto contraste, paleta para daltonismo (Okabe–Ito), texto grande, controles táctiles, FPS, remapeo.
+- [x] Skins: Común/Raro recolor + accesorios, Épico elemento de golpes/estela, Legendario aura de brasas que sigue los huesos, Mítico aura + cintas de luz orbitando (`fx/SkinFx.ts`, en menús y en combate).
+- [x] Capturas revisadas (menú, selección, escenario, VS, combate, ajustes, modos); arreglos de encuadre, casilla «aleatorio», paneles de jugador, aura demasiado densa.
 
-## F9 — Economía y modos
-- [ ] Monedas, cápsulas con probabilidades/garantías/pity, fragmentos, colección; guardado local.
-- [ ] Entrenamiento, Torneo, Supervivencia, Misiones diarias.
+## F9 — Economía y modos ✅
+- [x] `shared/src/meta/gacha.ts`: cápsulas 60/28/9/2,7/0,3 %, ×10 con Épico garantizado, pity de Legendario a 80, duplicados → fragmentos, fabricación; `rewards.ts`: monedas por combate y misiones diarias deterministas. Tests (`meta.test.ts`, 200 000 tiradas).
+- [x] `client/src/app/profile.ts`: perfil local con suma de control; `Meta.ts` + `meta.css`: Cápsulas (máquina con orbe, revelado por rareza con el personaje en 3D, resumen ×10), Colección (120 skins, fabricar), Torneo (escalera de 6), Supervivencia, Misiones diarias. Solo estético, sin dinero real.
 
-## F10 — Online
-- [ ] Servidor (Node + WebSockets/Colyseus) para salas y emparejamiento.
-- [ ] Rollback netcode (predicción hasta 8 f, delay adaptativo), sincronía por hash, reconexión.
+## F10 — Online ✅
+- [x] `shared/src/net/rollback.ts`: rollback GGPO (predicción ≤ 8 f, retardo adaptativo 1–4 f, re-simulación con eventos nuevos, sincronía de tiempo por ventaja de frames, hashes cada 30 f).
+- [x] `shared/src/net/client.ts` (navegador y Node): salas, partida rápida, reconexión con `rejoin` y `sync`; `server/src/index.ts`: Node + `ws`, salas con código, relé de entradas, **re-simulación autoritativa** de las entradas confirmadas (árbitro de desincronías: reenvía el estado exacto al que diverge), reconexión con 20 s de gracia, revancha, sirve `client/dist`.
+- [x] Cliente: pantalla En línea (`app/Online.ts`), indicador de red en combate, menú sin pausa; `tools/netbot.mjs` (rival CPU por red).
+- [x] Tests: 2 y 4 pares con latencia/jitter idénticos a una repetición offline (`net.test.ts`); servidor real + 2 clientes con desconexión/reconexión (`server/test/online.test.ts`).
 
-## F11 — Replays y pulido
-- [ ] Replays (entradas + semilla), cámara libre, exportar clip.
-- [ ] Optimización (60 FPS en gama media), calidad automática, build normal + **single-HTML** (`vite-plugin-singlefile`).
+## F11 — Replays y pulido ✅
+- [x] `shared/src/replay/replay.ts`: repeticiones = semilla + reglas + entradas RLE/varint por jugador + hash final (un combate de 4 CPU < 40 KB), verificación de manipulación, `seek` por re-simulación. Se guardan al acabar cada combate (también online, con las entradas confirmadas).
+- [x] `app/Replays.ts`: lista (ver, conservar, exportar `.bfr`, importar, borrar) y visor con barra de tiempo, pausa, velocidad 0,25–4×, cámara libre (arrastrar/rueda), ocultar HUD y exportar clip WebM (MediaRecorder).
+- [x] Huella de la simulación (`shared/simhash.mjs`): Vite la incrusta en el cliente, el servidor rechaza clientes con otra versión (evita desincronías por builds distintos) y las repeticiones marcan las de otra versión.
+- [x] Calidad adaptativa en combate (`Game.adapt`): con calidad «auto», baja resolución interna/AO tras 3 s por debajo de 50 FPS y sube tras 12 s por encima de 58 (`?adapt` la fuerza para probarla).
+- [x] UI de escritorio diseñada a 1600×900 y escalada uniformemente (`--uiz`), móvil con su maquetación propia.
+- [x] Builds: `npm run build` (client/dist, servido por el servidor) y `npm run build:single` → `client/dist-single/index.html` (≈3 MB, todo incrustado: código, workers, fuentes y arte; funciona desde `file://`).
 
 ## F12 — QA final
 - [ ] Pase de balance con bots enfrentados (matriz 20×20).

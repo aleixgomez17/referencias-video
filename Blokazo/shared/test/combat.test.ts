@@ -7,6 +7,7 @@ import { behOf } from '../src/sim/specials.ts';
 import { BTN, encodeInput, NEUTRAL } from '../src/sim/input.ts';
 import { createMatch, makeCtx, rosterIndex, step } from '../src/sim/match.ts';
 import { S, type Match } from '../src/sim/types.ts';
+import { BAL } from '../src/sim/balance.ts';
 
 const N = NEUTRAL;
 function duel(a = 'escarcha', b = 'volkan', stage = 'dojo') {
@@ -73,7 +74,11 @@ describe('knockback', () => {
       }
       return 999;
     };
-    const light = koPercent('kometa'), heavy = koPercent('baluarte');
+    // pure weight physics: neutralise the per-fighter balance multipliers for this measurement
+    const saved = JSON.stringify(BAL);
+    for (const k of Object.keys(BAL)) BAL[k] = { atk: 1, def: 1 };
+    let light = 0, heavy = 0;
+    try { light = koPercent('kometa'); heavy = koPercent('baluarte'); } finally { Object.assign(BAL, JSON.parse(saved)); }
     expect(light).toBeLessThan(heavy);
     expect(light).toBeGreaterThan(50);
     expect(heavy).toBeLessThan(220);

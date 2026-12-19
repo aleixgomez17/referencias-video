@@ -157,25 +157,25 @@ Diez escenarios originales. Cada uno tiene **eventos** activables (desactivarlos
 Más tarde (no en el alcance de las fases F0–F12): editor de escenarios.
 
 ## 6. Modos de juego
-| Modo | Descripción |
+| Modo | Descripción (implementado) |
 |---|---|
-| **Combate rápido** | 2–4 jugadores locales y/o bots (nivel 1–9). Reglas configurables. |
-| **Bots** | IA con 9 niveles: 1–3 casual (reacción 30+ f, sin parry), 4–6 intermedia (combos básicos, recuperación, DI), 7–9 experta (parry, ledge-trap, castigos de *whiff*, lectura de patrones). |
-| **Online** | Salas con código, emparejamiento casual, rollback netcode (hasta 8 f de predicción, delay adaptativo 1–3 f). |
-| **Entrenamiento** | Hitboxes visibles, frame data en pantalla, %, velocidad 1/4–1×, CPU grabable, reset de posición. |
-| **Torneo** | Brackets de 4–16 jugadores (locales + bots), eliminación simple/doble. |
-| **Supervivencia** | Oleadas de bots con modificadores crecientes; récords. |
-| **Misiones diarias** | 3 misiones al día (ej.: «gana 2 partidas con un pesado», «haz 3 parries») → monedas y fragmentos. |
-| **Repeticiones** | Se guardan como entradas + semilla (KB por partida); cámara libre, cámara lenta, exportar clip WebM. |
-| **Tutorial** | 8 lecciones interactivas: mover, atacar, especiales, escudo/parry, agarres, recuperación, bordes, súper. |
+| **Combate** | 2–4 jugadores locales y/o bots (nivel 1–9), equipos, vidas/tiempo, objetos 0–3, eventos, versión Torneo del escenario. |
+| **Bots** | IA de 9 niveles (`shared/src/ai/bot.ts`): 1–3 casual (reacción 30+ f, errores), 4–6 intermedia (DI, *tech*, recuperación, *edge-guard* desde 6), 7–9 experta (parry, castigos, predicción). |
+| **En línea** | Servidor Node + WebSockets: salas privadas con código de 5 letras (2–4 jugadores), partida rápida, rollback netcode (predicción ≤ 8 f, retardo adaptativo 1–4 f según el ping, sincronía por hash cada 30 f arbitrada por el servidor, que re-simula las entradas confirmadas y resincroniza al que diverge), reconexión con 20 s de gracia, revancha en la misma sala. |
+| **Entrenamiento** | Muñeco o CPU 1–9 cambiable, cajas de golpe, velocidad 25/50/100 %, reiniciar daño; sin monedas. |
+| **Torneo** | Escalera de 6 combates contra CPU 3 → 9 en escenarios variados; 120 + 80·ronda monedas y +400 por el título. |
+| **Supervivencia** | Una vida, oleadas de CPU cada vez más fuertes; 45 monedas por oleada; récord personal. |
+| **Misiones diarias** | 3 misiones deterministas por día (ganar, KOs, daño, parrys, súper, objetos, ganar con/en…) con 100–300 monedas. |
+| **Repeticiones** | Cada combate se guarda como semilla + reglas + entradas RLE (unos KB) con hash de verificación; reproductor con pausa, ×¼–×4, saltos de ±5 s, cámara libre, HUD ocultable, exportar clip WebM y archivo `.bfr` (importable). |
+| **Tutorial** | 9 lecciones detectadas sobre la simulación: moverse, saltar, ataque, smash, especial, escudo, agarre+lanzamiento, volver al escenario, KO. +200 monedas la primera vez. |
 
 ## 7. Economía (solo skins, sin dinero real)
-- **Monedas** se ganan jugando: 50 por partida, +25 victoria, +10 por KO (máx. 5), misiones diarias 100–300, primera victoria del día +200.
-- **Cápsulas**: 1 tirada = 100 monedas; x10 = 900 monedas.
-- **Probabilidades** (por tirada): Común 60 % · Raro 28 % · Épico 9 % · Legendario 2,7 % · Mítico 0,3 %. Se muestran siempre en la pantalla de cápsulas.
-- **Garantías**: cada x10 garantiza al menos un Épico; **pity**: Legendario garantizado en la tirada 80 sin Legendario (el contador se muestra).
-- **Duplicados → fragmentos**: Común 5, Raro 15, Épico 50, Legendario 150, Mítico 400. Con fragmentos se compra cualquier skin directamente (Común 40, Raro 120, Épico 400, Legendario 1200, Mítico 3200).
-- **Nunca** hay compra con dinero real, ni monedas premium, ni anuncios.
+- **Monedas** solo se ganan jugando (`shared/src/meta/rewards.ts`): 25 por partida + 12 por KO + daño hecho/10 (máx. 60) + 4 por parry; al ganar +40, +10 por rival y +6 por nivel de CPU; máximo 400 por combate; 0 en entrenamiento/tutorial. Misiones diarias 100–300. Se empieza con 1500.
+- **Cápsulas** (`shared/src/meta/gacha.ts`): 1 = 100 monedas; ×10 = 900 monedas.
+- **Probabilidades** por cápsula: Común 60 % · Raro 28 % · Épico 9 % · Legendario 2,7 % · Mítico 0,3 %. Se muestran siempre en la pantalla de cápsulas (verificado con 200 000 tiradas en los tests).
+- **Garantías**: cada ×10 contiene al menos un Épico (si no sale, la última cápsula se mejora); **pity**: Legendario (o Mítico) garantizado como muy tarde en la cápsula 80; el contador se muestra.
+- **Duplicados → fragmentos ✦**: Común 5, Raro 15, Épico 50, Legendario 150, Mítico 400. Con fragmentos se fabrica cualquier skin en la Colección: Común 40, Raro 120, Épico 360, Legendario 1000, Mítico 2600.
+- Guardado local (`localStorage`) con suma de control. **Nunca** hay compra con dinero real, ni monedas premium, ni anuncios.
 
 ### Escalera de rarezas por personaje (6 skins cada uno, 120 en total)
 | Rareza | Qué cambia |

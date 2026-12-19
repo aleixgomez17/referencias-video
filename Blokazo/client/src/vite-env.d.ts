@@ -9,3 +9,5 @@ declare module 'n8ao' {
     setQualityMode(mode: 'Performance' | 'Low' | 'Medium' | 'High' | 'Ultra'): void;
   }
 }
+/** fingerprint of the simulation sources, baked in by vite.config.ts (online version check) */
+declare const __SIM_HASH__: string;
